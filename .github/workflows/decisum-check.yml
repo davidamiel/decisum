@@ -25,16 +25,16 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r scripts/qa/requirements.txt
       - run: python scripts/check_court_refresh.py
       - run: node scripts/check_listener.mjs && node scripts/check_docket.mjs
-      - name: Test browsers against the packaged site at /ninefold/
+      - name: Test browsers against the packaged site at /decisum/
         env:
-          NINEFOLD_URL: http://127.0.0.1:4173/ninefold/
+          NINEFOLD_URL: http://127.0.0.1:4173/decisum/
         run: |
           set -e
           npm ci --prefix scripts/qa --ignore-scripts --no-audit
           export NODE_PATH="$PWD/scripts/qa/node_modules"
           node scripts/qa/node_modules/playwright/cli.js install --with-deps chromium firefox webkit
           mkdir -p "$RUNNER_TEMP/www"
-          ln -s "$NINEFOLD_BUILD_DIR" "$RUNNER_TEMP/www/ninefold"
+          ln -s "$NINEFOLD_BUILD_DIR" "$RUNNER_TEMP/www/decisum"
           python -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" > "$RUNNER_TEMP/preview.log" 2>&1 &
           trap 'kill "$!"' EXIT
           curl --retry 5 --retry-connrefused --fail -s -o /dev/null "$NINEFOLD_URL"

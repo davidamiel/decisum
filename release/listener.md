@@ -49,8 +49,8 @@ Run from the repository root. Browser checks require a local server serving a cl
 node scripts/check_listener.mjs
 node scripts/check_argument_timing.mjs
 node scripts/check_recorded_audio.mjs
-node scripts/check_listener_browser.cjs http://127.0.0.1:4327/ninefold/
-node scripts/check_listener_sync.cjs http://127.0.0.1:4327/ninefold/
+node scripts/check_listener_browser.cjs http://127.0.0.1:4327/decisum/
+node scripts/check_listener_sync.cjs http://127.0.0.1:4327/decisum/
 ```
 
 - The Node listener tests passed across all 85 indexed sessions, checking source turns, ordering, bounds, speaker membership, phase, response pointers, interrupted playback, stale events, voice changes and legacy checkpoints. Existing timing checks passed for 19 current-term recordings, 7,227 turns and 245,412 word cues. The existing recorded audio check passed for both voices, source ranges, sentence seeking and buffering across 339 prepared documents.

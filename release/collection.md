@@ -8,7 +8,7 @@ People who follow a case without signing in get the same explanation in each ent
 
 ## Reproducible checks
 
-Run `node scripts/check_collection_browser.cjs` with Playwright on the Node module path, local Chrome installed and generated reader indexes in place. Set `NINEFOLD_BUILD_DIR` to target the packaged directory instead of dist. Set `COLLECTION_EVIDENCE` to an output directory outside the deployed files to save route screenshots and the layout issue report. The check serves local files through Playwright request interception at the /ninefold/ prefix. The injected authentication fixture is confined to the test. It never writes public content, changes roles or submits credentials.
+Run `node scripts/check_collection_browser.cjs` with Playwright on the Node module path, local Chrome installed and generated reader indexes in place. Set `NINEFOLD_BUILD_DIR` to target the packaged directory instead of dist. Set `COLLECTION_EVIDENCE` to an output directory outside the deployed files to save route screenshots and the layout issue report. The check serves local files through Playwright request interception at the /decisum/ prefix. The injected authentication fixture is confined to the test. It never writes public content, changes roles or submits credentials.
 
 ## Self-guided findings, December 28, 2026
 

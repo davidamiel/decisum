@@ -83,6 +83,6 @@ module.exports=checkSync;
 if(require.main===module)(async()=>{
  const {chromium}=require('playwright');
  const browser=await chromium.launch(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
- try{await checkSync(await browser.newPage(),await browser.newPage(),process.argv[2]||'http://127.0.0.1:4327/ninefold/')}
+ try{await checkSync(await browser.newPage(),await browser.newPage(),process.argv[2]||'http://127.0.0.1:4327/decisum/')}
  finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

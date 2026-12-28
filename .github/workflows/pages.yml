@@ -1,4 +1,4 @@
-name: Publish Ninefold
+name: Publish Decisum
 on:
   workflow_dispatch:
 permissions:
@@ -10,7 +10,7 @@ concurrency:
   group: pages
   cancel-in-progress: true
 env:
-  NINEFOLD_BUILD_DIR: /tmp/ninefold-site
+  NINEFOLD_BUILD_DIR: /tmp/decisum/site-build
 jobs:
   publish:
     environment:
@@ -76,4 +76,6 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify published version
+        env:
+          PAGES_BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify_pages_deployment.mjs

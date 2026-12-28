@@ -2,13 +2,13 @@ const {chromium}=require('playwright');
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
 const dist=path.resolve(process.env.NINEFOLD_BUILD_DIR||path.join(__dirname,'../dist'));
 const target=process.env.COLLECTION_EVIDENCE;
-const host='http://127.0.0.1:3344/ninefold/';
+const host='http://127.0.0.1:3344/decisum/';
 const widths=[320,390,450,451,600,601,760,761,768,860,861,1000,1001,1080,1081,1120,1440];
 
 async function serveLocal(route){
   const url=route.request().url();
   if(!url.startsWith(host))return route.abort();
-  const file=decodeURIComponent(new URL(url).pathname.slice('/ninefold/'.length))||'index.html';
+  const file=decodeURIComponent(new URL(url).pathname.slice('/decisum/'.length))||'index.html';
   const dest=path.resolve(dist,file);
   if(file==='vendor/firebase-client.js')return route.fulfill({body:`export function connect(_config,notify){
     const api={user:null,ready:false,configured:true,isAdmin:async()=>api.user?.uid==='admin',

@@ -1,7 +1,7 @@
-// Run against a static /ninefold/ mount with a fresh browser, without account writes.
+// Run against a static /decisum/ mount with a fresh browser, without account writes.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const base=process.env.NINEFOLD_URL||'http://127.0.0.1:4173/ninefold/';
+const base=process.env.NINEFOLD_URL||'http://127.0.0.1:4173/decisum/';
 async function checkAccessibility(page,route,errors){
  if(!await page.evaluate(()=>!!window.axe))await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes.slice(0,3).map(n=>n.target)]));
