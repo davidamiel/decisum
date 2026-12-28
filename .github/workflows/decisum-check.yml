@@ -23,26 +23,24 @@ jobs:
       - run: npm run check
       - run: npm run check:release
       - run: node scripts/check_emergency_docket.mjs
-  court-review:
-    if: github.ref == 'refs/heads/decisum/release-december-2026' && startsWith(github.event.head_commit.message, 'Import reviewed December docket filings')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install pypdf==6.21.4 pdfplumber==0.11.9
-      - name: Validate new Court recordings
-        continue-on-error: true
-        run: python scripts/refresh_court.py --check-media --cache "$RUNNER_TEMP/court-media" --report "$RUNNER_TEMP/media.json"
-      - name: Verify approved Court PDFs and reader pages
-        id: ingest
-        run: python scripts/check_primary_import.py --filings
-      - name: Stage verified documents on release branch only
-        if: steps.ingest.outputs.updated == 'yes'
+      - run: node scripts/check_listener.mjs && node scripts/check_docket.mjs
+      - name: Test browsers against the packaged site at /ninefold/
+        env:
+          NINEFOLD_URL: http://127.0.0.1:4173/ninefold/
         run: |
-          git add dist/data
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Bundle verified December filings with source hashes and reader text"
-          git push origin HEAD:refs/heads/decisum/release-december-2026
+          set -e
+          npm install --no-save --ignore-scripts --no-audit playwright axe-core
+          npx playwright install --with-deps chromium firefox webkit
+          mkdir -p "$RUNNER_TEMP/www"
+          ln -s "$NINEFOLD_BUILD_DIR" "$RUNNER_TEMP/www/ninefold"
+          python -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" > "$RUNNER_TEMP/preview.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          curl --retry 5 --retry-connrefused --fail -s -o /dev/null "$NINEFOLD_URL"
+          AXE=1 node scripts/check_served.cjs
+          result=0
+          for engine in chromium firefox webkit; do
+            ENGINE=$engine node scripts/check_edition.cjs || result=1
+          done
+          node scripts/check_reader_browser.cjs "$NINEFOLD_URL" || result=1
+          node scripts/check_listener_browser.cjs "$NINEFOLD_URL" || result=1
+          exit $result

@@ -18,7 +18,8 @@ const reconstructed = Object.fromEntries(Object.entries(argumentsIndex).map(([id
 }]));
 assert.deepEqual(reconstructed, read('data/argument-alignment.json'), 'lazy transcripts preserve every turn and sentence timing');
 const html = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
-assert(html.includes('<h1>The Supreme Court, in Context</h1>'));
-assert(html.includes('Recent Court Activity') && html.includes('Current Court'));
+assert.match(html, /<h1><a href="#\/case\/[^"]+">[^<]+<\/a><\/h1>/);
+for (const label of ['Decisum home','Latest activity','The justices','Read the opinion','Listen to argument','Upcoming arguments','Browse cases','My Docket']) assert(html.includes(label), label);
+assert(!html.includes('Ninefold'));
 assert(!html.includes('Loading the court collection'));
 console.log('Startup checks passed: complete static homepage and lossless lazy reader assets.');

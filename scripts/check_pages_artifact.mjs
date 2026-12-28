@@ -8,6 +8,7 @@ const manifestURL = path.join(root, 'deployment-manifest.json');
 if (fs.lstatSync(root).isSymbolicLink()) throw new Error('Build output must not be a symbolic link.');
 if (fs.existsSync(manifestURL) && fs.lstatSync(manifestURL).isSymbolicLink())
   throw new Error('Deployment manifest must not be a symbolic link.');
+const releaseAssets=['index.html','app.js','reader-authorities.js','homepage.js','bootstrap.js','decisum.css','front-page.css','reading.css','collection.css','audio-player.css','docket.css','brand/decisum.svg','brand/fan.svg','brand/favicon.ico','brand/icon-maskable-512.png','fonts/spectral-regular.woff2','data/content-base-version.json','data/current-term.json.gz','data/court-orders.json','data/reader-assets/arguments.json.gz','vendor/firebase-client.js'];
 const files = [];
 const problems = [];
 function walk(directory) {
@@ -34,7 +35,7 @@ for (const [name, portrait] of Object.entries(advocatePortraits)) {
       problems.push({path: portrait[key], reason: `${name}: missing ${key} asset`});
   }
 }
-for (const required of ['index.html', 'app.js', 'reader-authorities.js']) {
+for (const required of releaseAssets) {
   if (!files.some(file => file.path === required && file.bytes > 0))
     problems.push({path: required, reason: 'missing or empty required file'});
 }
@@ -42,11 +43,16 @@ const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0);
 if (totalBytes > 1_073_741_824)
   problems.push({reason: 'site exceeds the documented 1 GB published-site limit', bytes: totalBytes});
 const hashes = {};
-for (const name of ['index.html', 'app.js', 'reader-authorities.js']) {
+for (const name of releaseAssets) {
   if (files.some(file => file.path === name))
     hashes[name] = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, name))).digest('hex');
 }
+for(const file of files.filter(f=>/\.(html|css|webmanifest|js|svg)$/.test(f.path)&&!f.path.startsWith('vendor/'))){
+  const source=fs.readFileSync(path.join(root,file.path),'utf8');
+  if(/\bNinefold\b/.test(source))problems.push({path:file.path,reason:'stale branding'});
+}
 const manifest = {
+  contentVersion:JSON.parse(fs.readFileSync(path.join(root,'data/content-base-version.json'),'utf8')).version,
   commit: process.env.GITHUB_SHA || null,
   generatedAt: new Date().toISOString(),
   fileCount: files.length,

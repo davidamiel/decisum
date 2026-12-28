@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Ninefold",
-  "short_name": "Ninefold",
+  "name": "Decisum",
+  "short_name": "Decisum",
   "description": "Explore Supreme Court cases, read primary documents, and listen to oral arguments.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eef1f2",
-  "theme_color": "#202e38",
+  "background_color": "#FAF9F6",
+  "theme_color": "#213449",
   "icons": [
     {
       "src": "brand/icon-192.png",

@@ -17,12 +17,14 @@ async function verify(attempt = 1) {
     const manifest = JSON.parse((await get('deployment-manifest.json')).toString('utf8'));
     assert.equal(manifest.commit, expectedCommit, 'published build commit');
     const files = Object.fromEntries(await Promise.all(
-      ['index.html', 'app.js', 'reader-authorities.js'].map(async name => {
+      Object.keys(manifest.sha256).map(async name => {
         const digest = crypto.createHash('sha256').update(await get(name)).digest('hex');
         assert.equal(digest, manifest.sha256[name], name + ' live SHA256');
         return [name, digest];
       })
     ));
+    assert.equal(JSON.parse(await get('data/content-base-version.json')).version, manifest.contentVersion);
+    console.log('Verified content version',manifest.contentVersion);
     attempts.push({attempt, status: 'verified', commit: manifest.commit, sha256: files});
     return true;
   } catch (error) {

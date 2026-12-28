@@ -17,18 +17,40 @@ export function connect(config,notify,options={}){
  if(options.emulators){connectAuthEmulator(auth,options.emulators.auth,{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8188);}
  const publishedVersions=new Map();let publishedLoaded=false;
  const api={user:null,ready:false,configured:true};let stops=[],revision=0,caches={},loaded=new Set(),values={},progressAt=0,progressTimer;
+ let pending=new Map(),failed=new Map(),cached=new Set(),audioQueue=new Map(),audioBusy=new Set(),retryTimer;
  const stopAuth=onAuthStateChanged(auth,user=>{
   publishedVersions.clear();publishedLoaded=false;
   revision++;clearTimeout(progressTimer);progressAt=0;stops.forEach(stop=>stop());stops=[];loaded=new Set();caches={};values={};api.ready=false;api.user=user;
+  pending=new Map();failed=new Map();cached=new Set();audioQueue=new Map();audioBusy=new Set();clearTimeout(retryTimer);
   notify({type:'session',user});if(!user)return;
   const generation=revision;
-  for(const name of ['notes','saved','progress'])stops.push(onSnapshot(collection(db,'users',user.uid,name),snap=>{
+  for(const name of ['notes','saved','progress'])stops.push(onSnapshot(collection(db,'users',user.uid,name),{includeMetadataChanges:true},snap=>{
    if(generation!==revision)return;
-   values[name]=snap.docs.map(d=>d.data());caches[name]=new Map(values[name].map(x=>[x.id,JSON.stringify(x.value)]));loaded.add(name);
-   if(loaded.size===3&&(!api.ready||!snap.metadata.hasPendingWrites)){api.ready=true;notify({type:'library',notes:values.notes.map(x=>x.value),saved:values.saved.map(x=>x.id),positions:Object.fromEntries(values.progress.filter(x=>x.id!=='_reading'&&!x.id.startsWith('audio:')).map(x=>[x.id,x.value])),audioProgress:Object.fromEntries(values.progress.filter(x=>x.id.startsWith('audio:')).map(x=>[x.id,x.value])),recents:values.progress.find(x=>x.id==='_reading')?.value.items||[]});}
-  },error=>{api.ready=false;notify({type:'error',message:'Your library could not sync. Check your connection and try again.',error});}));
+   if(snap.metadata.fromCache)cached.add(name);else cached.delete(name);
+   const rows=new Map(snap.docs.map(d=>d.data()).filter(x=>typeof x.id==='string' && x.value && typeof x.value==='object').map(x=>[x.id,JSON.stringify(x.value)]));
+   // Overlay changes until the server acknowledges the corresponding batch.
+   for(const change of pending.values()){
+    if(change.name!==name)continue;
+    if(change.remove)rows.delete(change.id);else rows.set(change.id,change.serialized);
+   }
+   caches[name]=rows;loaded.add(name);
+   if(loaded.size===3){
+    api.ready=true;
+    // Another collection can emit before the first local snapshot of a
+    // just-queued write. Use the optimistic cache for all three and give
+    // the UI a fresh copy so draft editing cannot mutate our snapshots.
+    for(const key of loaded){
+     values[key]=Array.from(caches[key],([id,json])=>({id,value:JSON.parse(json)}));
+    }
+    notify({type:'library',uid:user.uid,cached:cached.size>0,
+      notes:values.notes.map(x=>x.value),saved:values.saved.map(x=>x.id),
+      positions:Object.fromEntries(values.progress.filter(x=>x.id!=='_reading'&&!x.id.startsWith('audio:')).map(x=>[x.id,x.value])),
+      audioProgress:Object.fromEntries(values.progress.filter(x=>x.id.startsWith('audio:')).map(x=>[x.id,x.value])),
+      recents:values.progress.find(x=>x.id==='_reading')?.value.items||[]});
+   }
+  },error=>{if(generation!==revision)return;loaded.delete(name);api.ready=false;notify({type:'error',message:'My Docket could not sync. Check your connection and try again.',error});}));
  });
- api.dispose=()=>{clearTimeout(progressTimer);stopAuth();stops.forEach(stop=>stop());};
+ api.dispose=()=>{revision++;clearTimeout(progressTimer);clearTimeout(retryTimer);globalThis.removeEventListener?.('online',flushAudio);stopAuth();stops.forEach(stop=>stop());};
  api.login=()=>signInWithPopup(auth,new GoogleAuthProvider());
  api.emailLogin=(email,password,create)=>create?createUserWithEmailAndPassword(auth,email,password):signInWithEmailAndPassword(auth,email,password);
  api.reset=email=>sendPasswordResetEmail(auth,email);api.logout=()=>signOut(auth);
@@ -172,6 +194,7 @@ export function connect(config,notify,options={}){
  const deferProgress = (state, flushProgress, uid) => {
   const elapsed = Date.now() - progressAt;
   if (flushProgress || elapsed >= 15000) {
+   clearTimeout(progressTimer);
    progressAt = Date.now();
    return false;
   }
@@ -183,21 +206,22 @@ export function connect(config,notify,options={}){
   }, 15000 - elapsed);
   return true;
  };
- const collectChanges = (name, items) => {
+ const collectChanges = (name, items, removedId) => {
   const cache = caches[name] || new Map();
   const changes = [];
   for (const [id, value] of items) {
    const serialized = JSON.stringify(value);
+   if(name==='progress' && id!=='_reading' && cache.has(id)){
+    const remote=JSON.parse(cache.get(id));
+    // Keeping an active reader on screen is not a deliberate rewind.
+    if((remote.savedAt||0)>(value.savedAt||0))continue;
+   }
    if (serialized !== cache.get(id)) {
     changes.push({name, id, serialized});
    }
   }
-  for (const id of cache.keys()) {
-   if(name==='progress'&&id.startsWith('audio:'))continue;
-   if (!items.has(id)) {
-    changes.push({name, id, remove: true});
-   }
-  }
+  // Never infer deletion from a partial, stale or older client's snapshot.
+  if(removedId && !items.has(removedId))changes.push({name,id:removedId,remove:true});
   return changes;
  };
  const rememberChanges = changes => {
@@ -210,18 +234,11 @@ export function connect(config,notify,options={}){
    }
   }
  };
- const reportSaveFailure = (uid, changes, error) => {
-  if (api.user?.uid !== uid) {
-   return;
-  }
-  for (const change of changes) {
-   caches[change.name]?.delete(change.id);
-  }
-  notify({type:'error',message:'A library change could not be saved. Please keep this tab open and retry.',error});
- };
  const queueSave = (uid, changes) => {
-  const batch = writeBatch(db);
+  const batch = writeBatch(db),generation=revision;
   for (const change of changes) {
+   const key=change.name+':'+change.id;
+   pending.set(key,change);failed.delete(key);
    const ref = doc(db, 'users', uid, change.name, encodeURIComponent(change.id));
    if (change.remove) {
     batch.delete(ref);
@@ -230,22 +247,66 @@ export function connect(config,notify,options={}){
    }
   }
   // Queue locally without waiting for connectivity; Firestore persists pending writes.
-  const pending = batch.commit();
   rememberChanges(changes);
-  pending.catch(error => reportSaveFailure(uid, changes, error));
+  const settle=error=>{
+   if(generation!==revision)return;
+   for (const change of changes) {
+    const key=change.name+':'+change.id;
+    if(pending.get(key)!==change)continue;
+    if(error)failed.set(key,change);else pending.delete(key);
+   }
+   if(error)notify({type:'error',message:'A change could not sync. Keep this tab open and try again in My Docket.',error});
+  };
+  batch.commit().then(()=>settle(),settle);
  };
+ api.retry=()=>{
+  if(!api.ready||!api.user)return;
+  const changes=[...failed.values()];
+  for(let i=0;i<changes.length;i+=400)queueSave(api.user.uid,changes.slice(i,i+400));
+  flushAudio();
+ };
+ // The local player checkpoint precedes this request. Transactions compare
+ // save times, never playheads, so deliberate rewinds work offline too.
+ async function flushAudio(){
+  if(!api.ready || !api.user || globalThis.navigator?.onLine===false)return;
+  const uid=api.user.uid,generation=revision;
+  for(const [id,value] of audioQueue){
+   if(audioBusy.has(id))continue;
+   audioBusy.add(id);
+   const ref=doc(db,'users',uid,'progress',encodeURIComponent(id));
+   runTransaction(db,async tx=>{
+    const current=await tx.get(ref);
+    if(generation!==revision || auth.currentUser?.uid!==uid)return;
+    if((current.data()?.value?.savedAt||0)>=value.savedAt)return;
+    tx.set(ref,{id,value:JSON.parse(JSON.stringify(value)),updatedAt:serverTimestamp()});
+   }).then(()=>{
+    if(generation!==revision)return;
+    audioBusy.delete(id);
+    if(audioQueue.get(id)===value)audioQueue.delete(id);
+    else flushAudio();
+   },error=>{
+    if(generation!==revision)return;
+    audioBusy.delete(id);
+    if(['unavailable','deadline-exceeded','aborted'].includes(error.code)){
+     clearTimeout(retryTimer);retryTimer=setTimeout(flushAudio,15000);
+    }else notify({type:'error',message:'Listening progress is on this device. Retry sync in My Docket.',error});
+   });
+  }
+ }
+ globalThis.addEventListener?.('online',flushAudio);
  api.saveAudioProgress=(id,value)=>{
-  if(!api.user||!api.ready||!id.startsWith('audio:'))return;
-  queueSave(api.user.uid,[{name:'progress',id,serialized:JSON.stringify(value)}]);
+  if(!api.user||!api.ready||!id.startsWith('audio:')||!Number.isFinite(value?.savedAt))return;
+  if(value.savedAt<=(audioQueue.get(id)?.savedAt||0))return;
+  audioQueue.set(id,value);flushAudio();
  };
- api.save = async (state, flushProgress = false) => {
+ api.save = async (state, flushProgress = false, removals = {}) => {
   if (!api.user || !api.ready) {
    return;
   }
   const uid = api.user.uid;
   const changes = [
-   ...collectChanges('notes', new Map(state.notes.map(note => [note.id, note]))),
-   ...collectChanges('saved', new Map(state.saved.map(id => [id, {caseId: id}])))
+   ...collectChanges('notes', new Map(state.notes.map(note => [note.id, note])),removals.note),
+   ...collectChanges('saved', new Map(state.saved.map(id => [id, {caseId: id}])),removals.case)
   ];
   if (!deferProgress(state, flushProgress, uid)) {
    const progress = new Map([

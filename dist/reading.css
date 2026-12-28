@@ -1,0 +1,243 @@
+/* Reading workspace. Keep the source PDF and its text layer at native geometry. */
+body.reader-mode{height:100dvh;overflow:hidden;background:var(--paper);padding:0}
+body.reader-mode #app{display:flex;flex-flow:column nowrap;min-height:0;height:100%;max-width:none;margin:0}
+body.reader-mode #app .reader-shell{
+ --r-wash:color-mix(in srgb,var(--ink) 4%,var(--paper));--r-action:var(--accent,#531e1d);
+ --r-paper:var(--paper);--r-ink:var(--ink);--r-muted:var(--muted);
+ --r-face:var(--serif,Georgia);--r-measure:42em;--r-spacing:1.68;
+ flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;
+ width:100%;padding:0;margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--sans,system-ui)
+}
+body.reader-mode #app .reader-shell[data-reader-font=sans]{--r-face:var(--sans,system-ui)}
+body.reader-mode #app .reader-shell[data-reader-measure=narrow]{--r-measure:33em}
+body.reader-mode #app .reader-shell[data-reader-measure=wide]{--r-measure:55em}
+body.reader-mode #app .reader-shell[data-reader-spacing=compact]{--r-spacing:1.42}
+body.reader-mode #app .reader-shell[data-reader-spacing=open]{--r-spacing:1.92}
+body.reader-mode #app .reader-shell[data-reader-theme=light]{--r-paper:#faf9f6;--r-ink:#213449;--r-muted:#46596d;--r-action:#531e1d}
+body.reader-mode #app .reader-shell[data-reader-theme=dark]{--r-paper:#192532;--r-ink:#f7f2e9;--r-muted:#b6c7d6;--r-action:#efb6a9}
+#app .reader-shell [hidden],#overlays [hidden]{display:none!important}
+#app .reader-top,#app .reader-heading,#app .reader-controls,#app .reader-case,#app .reader-case a{display:flex;align-items:center;gap:8px;min-width:0}
+#app .reader-top{flex:none;flex-wrap:nowrap;height:auto;min-height:52px;max-height:none;padding:6px max(14px,calc((100% - 1280px)/2));background:var(--paper);border:0;border-bottom:1px solid var(--line);box-shadow:none}
+#app .reader-heading{flex:1;flex-direction:row;overflow:hidden}
+#app .reader-case{flex:0 1 auto;max-width:100%;font:600 19px/1.25 var(--serif,Georgia);letter-spacing:-.015em;margin:0;padding:0}
+#app .reader-case a{color:var(--ink);text-decoration:none;min-height:36px}
+#app .reader-case a:hover{text-decoration:underline;text-underline-offset:4px}
+#app .reader-case span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app .reader-case svg,#app .reader-controls>button svg,#reader-find-bar svg,#overlays .footnote-dialog svg,#overlays .reader-view svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
+#app .reader-controls{gap:5px;flex:none}
+#app .reader-top{padding-inline:max(var(--gutter,14px),calc((100% - var(--measure,1280px))/2))}
+#app .reader-top .reader-controls>button{flex:none;width:auto;max-width:none;min-width:36px}
+#app .reader-controls>button.reader-minimize{width:auto;max-width:none}
+#app .reader-controls>button,#app #reader-find-bar button,#overlays :is(.footnote-dialog,.reader-popup,.reader-view) button,#overlays .reader-popover button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;height:auto;
+ background:var(--paper);border:1px solid var(--line);padding:6px 10px;color:var(--ink);border-radius:4px;
+ font:600 14px/1.25 var(--sans,system-ui);letter-spacing:0;text-transform:none;cursor:pointer
+}
+#app .reader-controls>button:is(:hover,[aria-expanded=true]),#app #reader-find-bar button:hover,#overlays :is(.footnote-dialog,.reader-popover) button:hover{background:color-mix(in srgb,var(--ink) 6%,var(--paper))}
+#app .reader-shell :is(button,a,input,select,summary,.doc-scroll):focus-visible,#overlays :is(.reader-popover,.selection-tools,.footnote-dialog) :focus-visible{outline:2px solid var(--accent,var(--ink));outline-offset:-2px}
+#app #reader-find-bar{display:flex;flex:none;align-items:center;justify-content:center;gap:6px;background:var(--paper);padding:6px 12px;border-bottom:1px solid var(--line);font:14px/1.35 var(--sans,system-ui)}
+#app #reader-find-bar input{flex:0 1 380px;min-width:60px;margin:0;background:transparent;border:1px solid var(--line);border-radius:4px;padding:7px 10px;color:var(--ink);font:16px/1.35 var(--sans,system-ui)}
+#app #reader-find-bar output{flex:0 0 auto;max-width:116px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#app #reader-find-bar button{padding:6px;min-width:36px}
+::highlight(reader-hit){background:#ffdc86;color:#213449}
+#app .reader-shell .workspace{display:flex;flex-direction:row;position:relative;flex:1 1 auto;min-width:0;min-height:0;gap:0;padding:0;margin:0;background:var(--paper);overflow:hidden}
+#app .reader-shell .rail{
+ display:flex;position:static;flex:0 0 94px;width:94px;flex-direction:column;gap:3px;padding:8px 5px;
+ min-height:0;max-height:none;overflow:auto;scrollbar-width:thin;background:var(--paper);border-right:1px solid var(--line)
+}
+#app .reader-shell .rail button{
+ display:flex;flex-flow:column nowrap;flex:none;gap:4px;align-items:center;justify-content:center;min-width:0;
+ min-height:57px;width:100%;height:auto;padding:5px 2px;border:0;border-radius:3px;color:var(--ink);
+ background:transparent;font:500 12px/1.15 var(--sans,system-ui);letter-spacing:0;text-transform:none
+}
+#app .reader-shell .rail button span{font:inherit;color:inherit;white-space:normal;text-align:center}
+#app .reader-shell .rail button svg{height:20px;width:20px;stroke-width:1.6}
+#app .reader-shell .rail button:is(:hover,.active){background:var(--r-wash);color:var(--accent,var(--ink))}
+#app .reader-shell .rail button.active{font-weight:700;box-shadow:inset 2px 0 var(--accent,var(--ink))}
+#app .reader-shell .sidebar{display:flex;flex-flow:column nowrap;position:relative;inset:auto;min-width:0;min-height:0;flex:0 0 clamp(258px,26vw,360px);width:auto;background:var(--paper);color:var(--ink);border-inline:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none}
+#app .reader-shell .sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 8px 3px 16px;min-height:44px;border-bottom:1px solid var(--line);background:var(--r-wash);color:var(--ink)}
+#app .reader-shell .sidebar-head strong{font:600 17px/1.25 var(--serif,Georgia)}
+#app .reader-shell .sidebar-head button{min-width:36px;min-height:36px;background:transparent;color:var(--ink);border:0}
+#app .reader-shell .sidebar-scroll{padding:12px 16px 40px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#app .reader-shell .sidebar-scroll :is(h2,h3,h4,strong,p,button,a,small,summary,dt,dd){color:var(--ink);letter-spacing:normal;text-transform:none;overflow-wrap:anywhere}
+#app .reader-shell .sidebar-scroll :is(h2,h3){font:600 19px/1.26 var(--serif,Georgia);margin-block:12px 7px}
+#app .reader-shell .sidebar-scroll :is(p,button,summary,dt,dd){font:400 14px/1.42 var(--sans,system-ui)}
+#app .reader-shell .sidebar-scroll :is(button,summary){min-height:36px}
+#app .reader-shell .sidebar-scroll :is(small,dt,.record-caption,.document-info-case){color:var(--muted);font-size:13px}
+#app .reader-shell .sidebar-scroll :is(a,.listbutton){color:var(--accent,var(--ink))}
+#app .reader-shell .sidebar-scroll .explorer-document{margin:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0}
+#app .reader-shell .sidebar-scroll .explorer-document:has([aria-current]),#app .reader-shell .sidebar-scroll .explorer-document:hover{background:var(--r-wash)}
+#app .reader-shell .sidebar-scroll .explorer-document-options{min-width:36px;font-size:18px}
+#app .reader-shell .sidebar-scroll .explorer-section>summary{padding-block:10px;font-weight:650}
+#app .reader-shell .sidebar-scroll .contents-entry{display:block;width:100%;padding:8px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left}
+#app .reader-shell .sidebar-scroll .contents-entry.subheading{padding-inline-start:16px}
+#app .reader-shell .work-main,#app .reader-shell .pane{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1 1 auto;background:var(--paper);padding:0;border-radius:0;overflow:hidden}
+#app .reader-shell .panes{min-height:0;min-width:0;display:flex;flex:1 1 auto;gap:0;background:var(--paper)}
+#app .reader-shell .panes.split .pane{flex:1 1 50%}
+#app .reader-shell .panes.split .pane+.pane{border-left:1px solid var(--line)}
+#app .reader-shell .tabbar{height:44px;min-height:44px;flex:none;align-items:stretch;gap:0;padding:0;border:0;border-bottom:1px solid var(--line);background:var(--r-wash);box-shadow:none}
+#app .reader-shell .tabbar .tab,#app .reader-shell .tabbar .tab.selected,#app .reader-shell .tabbar .tab.selected:hover{
+ display:flex;gap:0;align-items:center;height:100%;max-width:310px;min-width:0;width:auto;flex:0 1 auto;
+ border:0;border-right:1px solid var(--line);border-radius:0;padding:0 2px 0 12px;color:var(--muted);background:transparent
+}
+#app .reader-shell .tabbar .tab.selected,#app .reader-shell .tabbar .tab.selected:hover{background:var(--paper);color:var(--accent,var(--ink));box-shadow:inset 0 -2px var(--accent,var(--ink))}
+#app .reader-shell .tabbar .tab>[role=tab],#app .reader-shell .tabbar .tab.selected>[role=tab]{
+ flex:1 1 auto;white-space:nowrap;text-align:left;display:block;text-overflow:ellipsis;overflow:hidden;
+ padding:0 4px 0 0;min-height:38px;color:inherit;font:600 14px/1.25 var(--sans,system-ui);letter-spacing:0;background:transparent
+}
+#app .reader-shell .tabbar .tab>.close,#app .reader-shell .tabbar .tab.selected>.close{position:static;width:36px;height:36px;background:transparent;color:inherit;flex:none}
+#app .reader-shell .tabbar .tab-overflow{min-width:78px;font-size:13px;color:var(--ink)}
+#app .reader-shell .doc-scroll{
+ flex:1 1 auto;min-height:0;min-width:0;position:relative;overflow:auto;overscroll-behavior:contain;
+ color:var(--r-ink);background-color:var(--r-paper);padding:0;scrollbar-gutter:stable both-edges
+}
+#app .reader-shell .doc-scroll.pdf-scroll{background:var(--r-wash);scrollbar-gutter:auto}
+#app .reader-shell .doc-scroll:not(.pdf-scroll) .document-body{
+ --ink:var(--r-ink);--paper:var(--r-paper);--muted:var(--r-muted);
+ position:relative;box-sizing:border-box;max-width:calc(var(--r-measure) + 108px);width:100%;margin:0 auto;
+ min-height:100%;padding:clamp(22px,3vw,42px) 54px 96px;border:0;box-shadow:none;border-radius:0;
+ background:var(--r-paper);color:var(--r-ink);text-align:start;text-align-last:auto;
+ font:400 var(--reader-size,17px)/var(--r-spacing) var(--r-face);font-kerning:normal;letter-spacing:.002em;
+ overflow-wrap:anywhere;hyphens:manual
+}
+#app .reader-shell .doc-scroll .document-body :is(.page-text,.source-page,.prepared-paragraph,.speaker-message,.speaker-message .page-text){
+ color:var(--r-ink);font-family:var(--r-face);font-size:var(--reader-size);line-height:var(--r-spacing);
+ text-align:start;letter-spacing:inherit;word-spacing:normal
+}
+#app .reader-shell .doc-scroll .document-title{margin:0 0 1.3em;padding:0 0 1em;border:0;border-bottom:1px solid var(--line);text-align:left}
+#app .reader-shell .doc-scroll .document-title h1{font:600 clamp(24px,3vw,36px)/1.17 var(--serif,Georgia);margin:0;letter-spacing:-.025em;color:var(--r-ink);text-wrap:pretty}
+#app .reader-shell .doc-scroll .document-title p{font:400 15px/1.45 var(--sans,system-ui);margin:6px 0 0;color:var(--r-muted)}
+#app .reader-shell .doc-scroll .document-body :is(.reader-section-heading,.prepared-section-heading){color:var(--r-ink);font:600 1.14em/1.36 var(--r-face);letter-spacing:.005em;break-after:avoid}
+#app .reader-shell .doc-scroll .document-body .reader-section-heading .page-text{font:inherit}
+#app .reader-shell .doc-scroll .document-body :is(.footnote-entry,.prepared-footnote,.reader-footnotes){background:transparent;color:var(--r-ink);border:0;border-block-start:1px solid var(--line);padding:12px 0;margin:1.2em 0;border-radius:0}
+#app .reader-shell .doc-scroll .document-body :is(.footnote-entry,.prepared-footnote) .page-text{font-size:.93em;line-height:1.55}
+#app .reader-shell .doc-scroll .document-body :is(.footnote-anchor,.citation,.reader-footnotes summary){color:var(--r-action);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#app .reader-shell .doc-scroll .document-body .citation{background:transparent;text-decoration-color:color-mix(in srgb,var(--r-action) 60%,transparent)}
+#app .reader-shell .document-body .document-margin :is(.margin-note,.margin-reference){color:var(--r-action)}
+#app .reader-shell .document-body .document-margin{inset-inline-end:4px;width:42px}
+#app .reader-shell .document-body .margin-item{width:100%;flex-wrap:wrap}
+#app .reader-shell .doc-scroll .document-body mark.annotation{color:#192532;box-decoration-break:clone}
+#app .reader-shell .doc-scroll .document-body .page-marker{font:12px/1.2 var(--sans,system-ui);color:var(--r-muted)}
+#app .reader-shell .conversation-header{padding:0 0 16px;border-bottom:1px solid var(--line);gap:8px;align-items:center;justify-content:flex-start}
+#app .reader-shell .conversation-header h2{font:600 24px/1.22 var(--serif,Georgia);color:var(--r-ink)}
+#app .reader-shell .conversation-header :is(summary,label,button,p,.timing-note){font:14px/1.35 var(--sans,system-ui);color:var(--r-ink);background:transparent}
+#app .reader-shell .conversation-header :is(summary,button){min-height:38px;display:inline-flex;align-items:center}
+#app .reader-shell .conversation-header small{color:var(--r-muted);font:14px/1.35 var(--sans,system-ui)}
+#app .reader-shell .conversation-header summary::after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0;margin:-3px 4px 0 9px}
+#app .reader-shell .conversation-header details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+#app .reader-shell .conversation-header .argument-chapters[open]{display:block;flex-basis:100%;background:var(--r-paper)}
+#app .reader-shell .conversation-header .conversation-contents{position:static;max-width:100%;max-height:180px;overflow:auto;background:var(--r-paper);box-shadow:none;border:0}
+#app .reader-shell .conversation .speaker-turn{padding:14px 0;border-bottom:1px solid var(--line);margin:0;gap:12px}
+#app .reader-shell .conversation .speaker-turn .speaker-message{display:block;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;min-width:0;color:var(--r-ink)}
+#app .reader-shell .conversation .speaker-turn.speaking{box-shadow:inset 3px 0 var(--r-action)}
+#app .reader-shell .conversation .speaker-turn .speaker-message header{display:flex;align-items:center;justify-content:space-between;padding:0 0 4px;margin:0 0 4px;gap:8px}
+#app .reader-shell .conversation .speaker-message header :is(strong,.turn-time){font:600 15px/1.25 var(--sans,system-ui);color:var(--r-action)}
+#app .reader-shell .conversation .speaker-message .turn-time{cursor:pointer;padding:4px 8px;min-height:32px;border:1px solid var(--line);border-radius:3px;background:var(--r-paper)}
+#app .reader-shell .conversation .speaker-turn .speaker-avatar{align-self:start}
+#app .reader-shell .conversation .speaker-avatar .transcript-face{min-height:0;min-width:0;width:100%;height:100%;max-height:100%;padding:0;margin:0}
+#app .reader-shell .conversation .speaker-avatar .portrait-initials{display:grid;place-items:center;text-align:center;color:var(--r-action);background:color-mix(in srgb,var(--r-ink) 7%,var(--r-paper));font:600 12px/1 var(--sans,system-ui)}
+#app .reader-shell .reader-empty,#app .reader-shell .loading{max-width:480px;min-width:0;margin:auto;padding:36px 20px;color:var(--ink);font:16px/1.5 var(--sans,system-ui)}
+#app .reader-shell .reader-empty h2{font:600 24px/1.2 var(--serif,Georgia)}
+#app .reader-shell .reader-empty button{min-height:40px}
+body.reader-mode #app .workspace-dock{border-top:1px solid var(--line);color:var(--ink);box-shadow:none;background:var(--paper);min-height:40px;padding:3px 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+body.reader-mode #app .workspace-dock:has(.workspace-task.active:only-of-type){display:none!important}
+body.reader-mode #app .workspace-dock .workspace-dock-label{color:var(--muted);font:600 13px/1.3 var(--sans,system-ui)}
+body.reader-mode #app .workspace-task{min-width:0;max-width:32vw;flex:none;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink)}
+body.reader-mode #app .workspace-task.active{background:color-mix(in srgb,var(--ink) 6%,var(--paper))}
+body.reader-mode #app .workspace-task :is(button,strong){color:var(--ink);font:500 13px/1.25 var(--sans,system-ui)}
+#overlays .reader-popover,#overlays .footnote-dialog,#overlays .selection-tools,#overlays .peek{
+ box-sizing:border-box;border-radius:6px;border:1px solid var(--line);background:var(--paper);
+ box-shadow:0 8px 26px rgb(15 31 51/.16);color:var(--ink);font:14px/1.45 var(--sans,system-ui)
+}
+#overlays .reader-popover{position:fixed;padding:14px;width:min(340px,calc(100% - 16px));max-height:calc(100dvh - 22px);overflow:auto;overscroll-behavior:contain;z-index:140}
+#overlays .peek{max-width:calc(100% - 18px)}
+#overlays .reader-popover h3{font:600 19px/1.2 var(--serif,Georgia);color:var(--ink);padding:0;margin:0;text-transform:none;letter-spacing:0}
+#overlays .reader-view :is(.view-title,.menu-field,.document-navigation,.view-check,.document-navigation label){display:flex;align-items:center;flex-direction:row;gap:10px;min-height:42px;margin:0;padding-block:3px;color:var(--ink);font:500 14px/1.3 var(--sans,system-ui)}
+#overlays .reader-view :is(.view-title,.menu-field,.document-navigation){justify-content:space-between}
+#overlays .reader-view .segmented{display:flex;gap:4px;margin:8px 0}
+#overlays .reader-view .segmented button{flex:1}
+#overlays .reader-view .segmented .active{color:var(--paper);background:var(--accent,var(--ink));border-color:var(--accent,var(--ink))}
+#overlays .reader-view :is(select,input[type=number]){font:14px/1.25 var(--sans,system-ui);min-width:0;height:34px;max-width:60%;padding:5px 8px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+#overlays .reader-view input[type=range]{width:44%;height:30px;border:none;padding:0;background:none}
+#overlays .reader-view input{accent-color:var(--accent,var(--ink))}
+#overlays .reader-view input[type=number]{width:62px}
+#overlays .reader-view .document-navigation{margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
+#overlays .reader-view .reader-fullscreen,.reader-view .original-pdf-link{width:100%;display:flex;justify-content:center;align-items:center;min-height:38px;color:var(--accent,var(--ink));font-size:14px;margin:4px 0}
+#overlays .reader-view .reader-fullscreen[hidden]{display:none!important}
+#overlays .footnote-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 30px);padding:16px 20px;margin:auto}
+#overlays .footnote-dialog[open]{display:flex;flex-direction:column}
+#overlays .footnote-dialog::backdrop{background:rgb(18 30 48/.48)}
+#overlays .footnote-dialog :is(header,footer){display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}
+#overlays .footnote-dialog h2{font:600 24px/1.25 var(--serif,Georgia);color:var(--ink);margin:0}
+#overlays .footnote-dialog p{margin:.5em 0 0;font:14px/1.4 var(--sans,system-ui);color:var(--muted)}
+#overlays .footnote-body{font:400 var(--reader-size,17px)/1.58 var(--serif,Georgia);overflow:auto;overscroll-behavior:contain;white-space:pre-line;padding-block:12px;margin:12px 0;border-block:1px solid var(--line)}
+#overlays .selection-tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px;z-index:160;padding:5px;max-width:calc(100vw - 16px)}
+#overlays .selection-tools .colors{display:flex;gap:3px}
+#overlays .selection-tools button{display:inline-flex;align-items:center;justify-content:center;gap:4px;font:600 13px/1.3 var(--sans,system-ui);min-width:32px;min-height:36px;color:var(--ink);padding:5px;border-radius:4px}
+#overlays .selection-tools button:not(.swatch){background:transparent}
+#overlays .selection-tools .swatch{width:31px;height:31px;min-height:31px;border:4px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+#overlays .selection-tools .swatch.yellow{background:#f7d979}
+#overlays .selection-tools .swatch.blue{background:#a9d1f8}
+#overlays .selection-tools .swatch.pink{background:#f1becb}
+#overlays .selection-tools .swatch.mint{background:#a9dbbe}
+@media(max-width:950px){
+ #app .reader-shell .rail{flex-basis:78px;width:78px}
+ #app .reader-shell .rail button{font-size:11px}
+ #app .reader-shell .doc-scroll:not(.pdf-scroll) .document-body{padding-inline:32px}
+ #app .reader-shell .document-body .document-margin{inset-inline-end:1px;width:30px}
+ #app .reader-shell .panes.split .doc-scroll:not(.pdf-scroll) .document-body{padding-inline:18px}
+}
+@media(max-width:760px) and (min-height:501px){
+ #app .reader-top{flex-wrap:wrap;gap:2px;padding:3px 10px 5px;min-height:0;height:auto!important}
+ #app .reader-heading{flex:1 0 100%}
+ #app .reader-case{font-size:16px}
+ #app .reader-case a{min-height:30px}
+ #app .reader-controls{width:100%;gap:4px;justify-content:space-between}
+ #app .reader-controls>button,#app .reader-controls .audio-player:not(.has-recording) .audio-expand{min-height:38px;padding-inline:8px;font-size:14px}
+ #app .reader-shell .workspace{flex-direction:column}
+ #app .reader-shell .rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:0 0 auto;width:100%;padding:0 3px;border-right:0;border-bottom:1px solid var(--line);gap:0}
+ #app .reader-shell .rail button{min-height:46px;font-size:11px;padding:3px 0;gap:3px}
+ #app .reader-shell .rail button svg{width:17px;height:17px}
+ #app .reader-shell .rail button.active{box-shadow:inset 0 -2px var(--accent,var(--ink))}
+ #app .reader-shell .sidebar{position:absolute;inset:47px 0 0 0;width:100%;max-width:none;height:auto;z-index:35;box-shadow:none;padding:0 4px}
+ #app .reader-shell .workspace:has(.sidebar) .work-main{visibility:hidden}
+ #app .reader-shell .tabbar{height:38px;min-height:38px}
+ #app .reader-shell .tabbar .tab>[role=tab],#app .reader-shell .tabbar .tab.selected>[role=tab]{font-size:13px}
+ #app .reader-shell .doc-scroll{scrollbar-gutter:auto}
+ #app .reader-shell .doc-scroll:not(.pdf-scroll) .document-body{padding:22px 17px 70px!important}
+ #app .reader-shell .doc-scroll:not(.pdf-scroll) .document-body.show-page-markers{padding-left:32px!important}
+ #app .reader-shell .document-body .document-margin{display:none}
+ #app .reader-shell .conversation .speaker-turn{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;row-gap:4px}
+ #app .reader-shell .conversation .speaker-turn .speaker-avatar{position:static;grid-row:1;grid-column:1}
+ #app .reader-shell .conversation .speaker-turn .speaker-message{grid-column:1/-1;grid-row:1;padding:0}
+ #app .reader-shell .conversation .speaker-turn .speaker-message header{padding-left:40px;min-height:32px}
+ #app .reader-shell .conversation .speaker-turn .speaker-message .page-text{padding:0 6px}
+ #app #reader-find-bar{padding:4px;gap:3px}
+ #app #reader-find-bar output{max-width:72px;font-size:12px}
+ #overlays .reader-view :is(select,input[type=number]){font-size:16px}
+ body.reader-mode #app .workspace-task{max-width:46vw}
+}
+@media(max-width:440px){
+ #app .reader-controls>button{padding-inline:6px;gap:4px}
+ #app .reader-controls>button.reader-minimize span{display:none}
+ #app .reader-controls>button.reader-minimize{min-width:36px}
+ #app .reader-shell .rail button{font-size:10.5px}
+ #app .reader-shell .rail button[data-value="document-info"] span{max-width:46px}
+}
+@media(max-width:360px){
+ #app .reader-controls>button{font-size:13px;padding:4px}
+ #app .reader-shell .rail button{letter-spacing:-.02em;font-size:10px}
+ #app .reader-controls:has(.reader-edit-button)>button:is([data-action=reader-menu],[data-action=reader-find]) svg{display:none}
+ #overlays .reader-view :is(.view-title,.menu-field,.document-navigation,.view-check,.document-navigation label){gap:5px;min-height:38px;padding-block:2px}
+ #overlays .reader-view{padding:10px}
+}
+@media(max-height:500px){
+ #app .reader-shell .rail{flex-basis:62px;width:62px;padding-inline:2px}
+ #app .reader-shell .rail button{min-height:44px;font-size:10px}
+ #app .reader-controls>button.reader-minimize span{display:none}
+ #app .reader-shell .sidebar{position:absolute;inset:0 0 0 62px;width:min(350px,calc(100% - 62px));z-index:35}
+ #app .reader-shell .doc-scroll:not(.pdf-scroll) .document-body{padding:14px 28px 54px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .reader-shell *{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
