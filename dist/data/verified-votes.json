@@ -1413,5 +1413,25 @@
       }
     ],
     "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/24-1046.html"
+  },
+  "25-459": {
+    "label": "Unanimous",
+    "groups": [
+      {
+        "label": "For the Judgment",
+        "names": [
+          "John G. Roberts, Jr.",
+          "Clarence Thomas",
+          "Samuel A. Alito, Jr.",
+          "Sonia Sotomayor",
+          "Elena Kagan",
+          "Neil M. Gorsuch",
+          "Brett M. Kavanaugh",
+          "Amy Coney Barrett",
+          "Ketanji Brown Jackson"
+        ]
+      }
+    ],
+    "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/25-459.html"
   }
 }

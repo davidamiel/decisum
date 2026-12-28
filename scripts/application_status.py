@@ -33,8 +33,11 @@ def final_state(proceedings):
     for proceeding in proceedings:
         text = proceeding["description"]
         lower = text.lower()
-        if lower.startswith("application") and any(
-            word in lower for word in ("submitted", "refiled", "renewed")
+        if (
+            lower.startswith(("application", "renewed application"))
+            and "not accepted" not in lower
+            and "not submitted" not in lower
+            and re.search(r"\b(?:submitted|refiled|renewed)\b", lower)
         ):
             state, result, decided = "Pending", None, None
         outcome = disposition(text)

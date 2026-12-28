@@ -19,6 +19,14 @@ def events(*texts):
 
 
 def check_statuses():
+    rejection = events("Application denied by Justice Kavanaugh.",
+                       "Renewed application not accepted for filing.")
+    assert final_state(rejection) == ("Decided", APPLICATION_DENIED, "2026-11-01")
+    assert final_state(rejection + [{"date": "2026-11-03", "description":
+                                     "Renewed application submitted."}]) == ("Pending", None, None)
+    assert final_state(events("Application granted by the Court.",
+                              "Application for a further extension of time not accepted for filing. (To be resubmitted in another matter.)"
+                              )) == ("Decided", "Application Granted", "2026-11-01")
     assert (
         final_state(
             events(
@@ -80,8 +88,19 @@ def check_current_cases():
     cases = {case["id"]: case for case in current["cases"]}
     assert len(cases) == len(current["cases"])
     assert cases["26A661"]["result"] == APPLICATION_DENIED
-    assert cases["26A508"]["status"] == "Pending"
-    assert cases["26A532"]["status"] == "Pending"
+    # Referrals really were pending at the last import. The first page of
+    # https://www.supremecourt.gov/orders/courtorders/121426zor_h3cj.pdf
+    # records final denials for all three on December 14.
+    for docket in ("26A508", "26A532", "26A612"):
+        c = cases[docket]
+        before = [p for p in c["proceedings"] if p["date"] < "2026-12-14"]
+        assert before and final_state(before) == ("Pending", None, None)
+        assert final_state(c["proceedings"]) == ("Decided", APPLICATION_DENIED, "2026-12-14")
+        assert (c["status"], c["result"], c["decided"]) == final_state(c["proceedings"])
+    for docket in ("26A795", "26A841", "26A855"):
+        c = cases[docket]
+        assert final_state(c["proceedings"]) == ("Pending", None, None)
+        assert c["status"] == "Pending" and not c.get("decided")
 
 
 def main():

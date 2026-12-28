@@ -1,0 +1,2498 @@
+{
+  "schema": 1,
+  "term": 2026,
+  "asOf": "2026-12-28",
+  "checkedAt": "2026-12-28T06:53:14.846Z",
+  "rosterAsOf": "2026-12-16",
+  "indexes": [
+    "https://www.supremecourt.gov/orders/26grantednotedlist.pdf",
+    "https://www.supremecourt.gov/oral_arguments/calendarsandlists.aspx",
+    "https://www.supremecourt.gov/oral_arguments/argument_transcript/2026",
+    "https://www.supremecourt.gov/oral_arguments/argument_audio/2026",
+    "https://www.supremecourt.gov/opinions/slipopinion/26",
+    "https://www.supremecourt.gov/orders/ordersofthecourt/26",
+    "https://www.supremecourt.gov/opinions/relatingtoorders/26",
+    "https://www.supremecourt.gov/orders/ordersbycircuit/26",
+    "https://www.supremecourt.gov/opinions/in-chambers.aspx",
+    "https://www.supremecourt.gov/orders/journal.aspx",
+    "https://www.supremecourt.gov/opinions/slipopinion/25",
+    "https://www.supremecourt.gov/opinions/relatingtoorders/25",
+    "https://www.supremecourt.gov/orders/ordersofthecourt/25",
+    "https://www.supremecourt.gov/oral_arguments/argument_transcript/2025",
+    "https://www.supremecourt.gov/oral_arguments/argument_audio/2025",
+    "https://www.supremecourt.gov/oral_arguments/argument_calendars/MonthlyArgumentCalJanuary2027.pdf"
+  ],
+  "notes": [
+    "Reviewed all OT26 roster dockets, pending applications, Court orders, opinions and argument listings. Discovery of additional applications was limited to 26A801 through 26A950. Unresolved numbers appear in orders-coverage.json.",
+    "External links open official Court materials that have no bundled copy. Only published speaker alignments are synchronized. Administrative filings generally remain on the Court docket."
+  ],
+  "checkedDockets": [
+    "24-1016",
+    "25-1003",
+    "25-1017",
+    "25-1103",
+    "25-1131",
+    "25-1223",
+    "25-1236",
+    "25-1311",
+    "25-1343",
+    "25-1349",
+    "25-1408",
+    "25-159",
+    "25-170",
+    "25-183",
+    "25-238",
+    "25-246",
+    "25-352",
+    "25-417",
+    "25-459",
+    "25-498",
+    "25-5343",
+    "25-566",
+    "25-579",
+    "25-581",
+    "25-5930",
+    "25-6623",
+    "25-7026",
+    "25-735",
+    "25-840",
+    "25-842",
+    "25-886",
+    "25-944",
+    "25-965",
+    "25-966",
+    "26-104",
+    "26-109",
+    "26-12",
+    "26-142",
+    "26-199",
+    "26-201",
+    "26-204",
+    "26-239",
+    "26-304",
+    "26-348",
+    "26-426",
+    "26-452",
+    "26-96",
+    "26A163",
+    "26A437",
+    "26A458",
+    "26A508",
+    "26A532",
+    "26A612",
+    "26A637",
+    "26A644",
+    "26A795",
+    "26A808",
+    "26A815",
+    "26A841",
+    "26A855",
+    "26A857",
+    "26A859",
+    "26A861",
+    "26A873",
+    "26A886",
+    "26A890",
+    "26A891",
+    "26A894",
+    "26A895",
+    "26A919"
+  ],
+  "discovery": {
+    "range": "26A801–26A950",
+    "recognized": 111,
+    "unresolvedNumbers": [
+      "26A898",
+      "26A908",
+      "26A909",
+      "26A910",
+      "26A911",
+      "26A912",
+      "26A913",
+      "26A914",
+      "26A915",
+      "26A921",
+      "26A922",
+      "26A923",
+      "26A924",
+      "26A925",
+      "26A926",
+      "26A927",
+      "26A928",
+      "26A929",
+      "26A930",
+      "26A931",
+      "26A932",
+      "26A933",
+      "26A934",
+      "26A935",
+      "26A936",
+      "26A937",
+      "26A938",
+      "26A939",
+      "26A940",
+      "26A941",
+      "26A942",
+      "26A943",
+      "26A944",
+      "26A945",
+      "26A946",
+      "26A947",
+      "26A948",
+      "26A949",
+      "26A950"
+    ],
+    "priorTermReview": "26A203 was granted August 31, 2026. The November 18 rejected extension request did not reopen the application.",
+    "captionUpdates": [
+      "25-1223",
+      "26-104"
+    ]
+  },
+  "publications": [
+    {
+      "caseId": "26A388",
+      "original": "https://www.supremecourt.gov/opinions/25pdf/26a388_q86b.pdf",
+      "url": "https://www.supremecourt.gov/opinions/25pdf/609us2r73_k5fm.pdf",
+      "citation": "609 U.S. 1106"
+    },
+    {
+      "caseId": "26A308",
+      "original": "https://www.supremecourt.gov/opinions/25pdf/26a308_pok0.pdf",
+      "url": "https://www.supremecourt.gov/opinions/25pdf/609us2r72_1bn2.pdf",
+      "citation": "609 U.S. 1087"
+    },
+    {
+      "caseId": "25-365",
+      "original": "https://www.supremecourt.gov/opinions/25pdf/25-365_new_5if6.pdf",
+      "url": "https://www.supremecourt.gov/opinions/25pdf/609us2r66_o7kq.pdf",
+      "citation": "609 U.S. 719"
+    },
+    {
+      "caseId": "26A476",
+      "original": "https://www.supremecourt.gov/opinions/26pdf/26a476_k537.pdf",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/610us1r01_gebh.pdf",
+      "citation": "610 U.S. 1"
+    },
+    {
+      "caseId": "26A477",
+      "original": "https://www.supremecourt.gov/opinions/26pdf/26a476_k537.pdf",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/610us1r01_gebh.pdf",
+      "citation": "610 U.S. 1"
+    },
+    {
+      "caseId": "26A560",
+      "original": "https://www.supremecourt.gov/opinions/26pdf/26a560_onkq.pdf",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/610us1r02_g3bi.pdf",
+      "citation": "610 U.S. 7"
+    }
+  ],
+  "argumentAliases": {
+    "25-238": ["Viramontes v. Cook County"]
+  },
+  "captions": [
+    {
+      "id": "25-1223",
+      "name": "Montoya Palacios v. Guadian",
+      "oldName": "Montoya Palacios v. Liggins",
+      "fullName": "Kevin Isaac Montoya Palacios, Petitioner v. Robert Guadian, Acting Field Office Director, Baltimore, Maryland, Immigration and Customs Enforcement, et al."
+    },
+    {
+      "id": "26-104",
+      "name": "Sukmanowski v. Barbosa da Cunha",
+      "oldName": "Rhoney v. Barbosa da Cunha",
+      "fullName": "Peter N. Sukmanowski, Acting Director of the Buffalo Field Office of U.S. Immigration and Customs Enforcement, Petitioner v. Ricardo Aparecido Barbosa da Cunha"
+    }
+  ],
+  "grants": [
+    {
+      "id": "26-96",
+      "name": "Department of the Interior v. Shoshone-Bannock Tribes",
+      "fullName": "Department of the Interior, et al., Petitioners v. Shoshone-Bannock Tribes of the Fort Hall Reservation, et al.",
+      "courtBelow": "United States Court of Appeals for the Ninth Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-96.html",
+      "relatedDockets": [
+        "26-109"
+      ],
+      "granted": "2026-12-16",
+      "petitionFiled": "2026-07-20",
+      "question": "Can the United States use the Federal Land Policy and Management Act to transfer land purchased from a tribe when an earlier law restricted how it could be disposed of?",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00096qp.pdf",
+      "areas": [
+        "Property & taxation",
+        "Administrative law"
+      ]
+    },
+    {
+      "id": "26-109",
+      "name": "J.R. Simplot Company, LLC v. Shoshone-Bannock Tribes",
+      "fullName": "J.R. Simplot Company, LLC, Petitioner v. Shoshone-Bannock Tribes of the Fort Hall Reservation, et al.",
+      "courtBelow": "United States Court of Appeals for the Ninth Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-109.html",
+      "relatedDockets": [
+        "26-96"
+      ],
+      "granted": "2026-12-16",
+      "petitionFiled": "2026-07-20",
+      "question": "May the Bureau of Land Management exchange land under the Federal Land Policy and Management Act if an earlier statute allowed only certain methods of disposal?",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00109qp.pdf",
+      "areas": [
+        "Property & taxation",
+        "Administrative law"
+      ]
+    },
+    {
+      "id": "26-142",
+      "name": "United States v. Carroll",
+      "fullName": "United States, Petitioner v. E. Jean Carroll, et al.",
+      "courtBelow": "United States Court of Appeals for the Second Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-142.html",
+      "relatedDockets": [],
+      "granted": "2026-12-16",
+      "petitionFiled": "2026-07-28",
+      "question": "Did the appeals court misread the Westfall Act when it rejected the Attorney General’s determination that the President’s statements fell within his official duties?",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00142qp.pdf",
+      "areas": [
+        "Torts & liability",
+        "Federalism & sovereign immunity"
+      ]
+    },
+    {
+      "id": "26-199",
+      "name": "Horseracing Integrity and Safety Authority, Inc. v. National Horsemen’s Benevolent and Protective Association",
+      "fullName": "Horseracing Integrity and Safety Authority, Incorporated, et al., Petitioners v. National Horsemen's Benevolent and Protective Association, et al.",
+      "courtBelow": "United States Court of Appeals for the Fifth Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-199.html",
+      "relatedDockets": [
+        "26-201"
+      ],
+      "granted": "2026-12-11",
+      "petitionFiled": "2026-08-10",
+      "question": "Does the Horseracing Integrity and Safety Act’s enforcement scheme delegate federal power to a private entity in violation of the Constitution on its face?",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00199qp.pdf",
+      "areas": [
+        "Separation of powers",
+        "Administrative law"
+      ]
+    },
+    {
+      "id": "26-201",
+      "name": "FTC v. National Horsemen’s Benevolent and Protective Association",
+      "fullName": "Federal Trade Commission, et al., Petitioners v. National Horsemen's Benevolent and Protective Association, et al.",
+      "courtBelow": "United States Court of Appeals for the Fifth Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-201.html",
+      "relatedDockets": [
+        "26-199"
+      ],
+      "granted": "2026-12-11",
+      "petitionFiled": "2026-08-14",
+      "question": "Does the Horseracing Integrity and Safety Act’s enforcement scheme delegate federal power to a private entity in violation of the Constitution on its face?",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00201qp.pdf",
+      "areas": [
+        "Separation of powers",
+        "Administrative law"
+      ]
+    },
+    {
+      "id": "26-304",
+      "name": "United States v. Jackson",
+      "fullName": "United States, Petitioner v. Devonte Devon Jackson, et al.",
+      "courtBelow": "United States Court of Appeals for the Ninth Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-304.html",
+      "relatedDockets": [
+        "26-348"
+      ],
+      "granted": "2026-12-11",
+      "petitionFiled": "2026-09-08",
+      "question": "May someone appointed first assistant after a vacancy serve as acting officer? Can an agency instead delegate all the office’s nonexclusive duties to someone who is ineligible to act?",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00304qp.pdf",
+      "areas": [
+        "Separation of powers",
+        "Administrative law"
+      ]
+    },
+    {
+      "id": "26-348",
+      "name": "United States v. Office of the New York State Attorney General",
+      "fullName": "United States, Petitioner v. Office of the New York State Attorney General",
+      "courtBelow": "United States Court of Appeals for the Second Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-348.html",
+      "relatedDockets": [
+        "26-304"
+      ],
+      "granted": "2026-12-11",
+      "petitionFiled": "2026-09-15",
+      "question": "May someone appointed first assistant after a vacancy serve as acting officer? Can an agency instead delegate all the office’s nonexclusive duties to someone who is ineligible to act?",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00348qp.pdf",
+      "areas": [
+        "Separation of powers",
+        "Administrative law"
+      ]
+    },
+    {
+      "id": "26-452",
+      "name": "Davenport v. Association of New Jersey Rifle and Pistol Clubs, Inc.",
+      "fullName": "Jennifer Davenport, Attorney General of New Jersey, et al., Petitioners v. Association of New Jersey Rifle and Pistol Clubs, Inc., et al.",
+      "courtBelow": "United States Court of Appeals for the Third Circuit",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26-452.html",
+      "relatedDockets": [],
+      "granted": "2026-12-16",
+      "petitionFiled": "2026-10-01",
+      "question": "Do the Second and Fourteenth Amendments bar restrictions on large-capacity magazines? The Court limited review to this question.",
+      "questionSource": "https://www.supremecourt.gov/docket/docketfiles/html/qp/26-00452qp.pdf",
+      "areas": [
+        "Second Amendment"
+      ],
+      "grantText": "Review granted on the second question alone, concerning large-capacity magazines."
+    }
+  ],
+  "applications": [
+    {
+      "id": "26A808",
+      "name": "Huffman v. Straley",
+      "fullName": "Kristy R. Huffman, et al., Applicants v. Nicholas B. Straley, Judge, Superior Court of Washington, King County, et al.",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A808.html",
+      "courtBelow": "Supreme Court of Washington",
+      "relatedDockets": [],
+      "applicationFiled": "2026-11-30"
+    },
+    {
+      "id": "26A815",
+      "name": "Crain v. Comerford",
+      "fullName": "Willie Seth Crain, Jr., Applicant v. Richard Comerford, Secretary, Florida Department of Corrections",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A815.html",
+      "courtBelow": "United States Court of Appeals for the Eleventh Circuit",
+      "relatedDockets": [
+        "26-6349"
+      ],
+      "applicationFiled": "2026-12-08"
+    },
+    {
+      "id": "26A841",
+      "name": "Mullin v. National TPS Alliance",
+      "fullName": "Markwayne Mullin, Secretary of Homeland Security, et al., Applicants v. National TPS Alliance, et al.",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A841.html",
+      "courtBelow": "United States Court of Appeals for the Ninth Circuit",
+      "relatedDockets": [],
+      "applicationFiled": "2026-12-10"
+    },
+    {
+      "id": "26A855",
+      "name": "Woodcock v. University of Kentucky",
+      "fullName": "Ramsi A. Woodcock, Applicant v. University of Kentucky, et al.",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A855.html",
+      "courtBelow": "United States Court of Appeals for the Sixth Circuit",
+      "relatedDockets": [],
+      "applicationFiled": "2026-12-09"
+    },
+    {
+      "id": "26A857",
+      "name": "Pidge v. Healey",
+      "fullName": "Janet Pidge, Applicant v. Maura Healey, Governor of Massachusetts, et al.",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A857.html",
+      "courtBelow": "Supreme Judicial Court of Massachusetts",
+      "relatedDockets": [],
+      "applicationFiled": "2026-11-21"
+    },
+    {
+      "id": "26A859",
+      "name": "Gupta v. Walt Disney Company",
+      "fullName": "Anesh Gupta, Applicant v. Walt Disney Company, et al.",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A859.html",
+      "courtBelow": "United States Court of Appeals for the Eleventh Circuit",
+      "relatedDockets": [
+        "26-5900"
+      ],
+      "applicationFiled": "2026-12-04"
+    },
+    {
+      "id": "26A861",
+      "name": "Russell v. Calder",
+      "fullName": "Julie Russell, Applicant v. Bruce Calder",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A861.html",
+      "courtBelow": "Supreme Court of Montana",
+      "relatedDockets": [],
+      "applicationFiled": "2026-12-01"
+    },
+    {
+      "id": "26A873",
+      "name": "Elfand v. City of New York",
+      "fullName": "Jonathan Elfand, et al., Applicants v. City of New York, New York, et al.",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26A873.html",
+      "courtBelow": "United States Court of Appeals for the Second Circuit",
+      "relatedDockets": [],
+      "applicationFiled": "2026-12-09"
+    },
+    {
+      "id": "26A886",
+      "name": "Fang v. Ma",
+      "fullName": "Qingming Fang, et al., Applicants v. Junping Ma",
+      "sourceUrl": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/26a886.html",
+      "courtBelow": "United States Court of Appeals for the Ninth Circuit",
+      "relatedDockets": [],
+      "applicationFiled": "2026-12-17"
+    },
+    {
+      "id": "26A890",
+      "name": "In re Dependency of M.R.",
+      "fullName": "In Re Dependency of M.R., Applicants",
+      "sourceUrl": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/26a890.html",
+      "courtBelow": "Supreme Court of Arizona",
+      "relatedDockets": [],
+      "applicationFiled": "2026-11-23"
+    },
+    {
+      "id": "26A891",
+      "name": "Rynn v. Jennings",
+      "fullName": "Richard Rynn, et al., Applicants v. Craig Jennings, et al.",
+      "sourceUrl": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/26a891.html",
+      "courtBelow": "United States Court of Appeals for the Ninth Circuit",
+      "relatedDockets": [],
+      "applicationFiled": "2026-12-08"
+    },
+    {
+      "id": "26A894",
+      "name": "Benson v. Spitzer",
+      "fullName": "David Allen Benson, Applicant v. Todd Spitzer, District Attorney",
+      "sourceUrl": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/26a894.html",
+      "courtBelow": "United States Court of Appeals for the Ninth Circuit",
+      "relatedDockets": [],
+      "applicationFiled": "2026-09-22"
+    },
+    {
+      "id": "26A895",
+      "name": "Blount-Winborne v. Rockdale Corwyn, LLC",
+      "fullName": "Micah Blount-Winborne, Applicant v. Rockdale Corwyn, LLC",
+      "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/26a895.html",
+      "courtBelow": "Court of Appeals of Georgia",
+      "relatedDockets": [
+        "26-6312"
+      ],
+      "applicationFiled": "2026-12-10"
+    },
+    {
+      "id": "26A919",
+      "name": "Adams v. Adams",
+      "fullName": "Michelle Adams, Applicant v. Max Adams",
+      "sourceUrl": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/26a919.html",
+      "courtBelow": "Supreme Court of Florida",
+      "relatedDockets": [],
+      "applicationFiled": "2026-12-20"
+    }
+  ],
+  "applicationResults": {
+    "26A808": [
+      "Decided",
+      "Application Denied",
+      "2026-12-08"
+    ],
+    "26A815": [
+      "Decided",
+      "Application Denied",
+      "2026-12-10"
+    ],
+    "26A841": [
+      "Pending",
+      null,
+      null
+    ],
+    "26A855": [
+      "Pending",
+      null,
+      null
+    ],
+    "26A857": [
+      "Decided",
+      "Application Denied",
+      "2026-12-18"
+    ],
+    "26A859": [
+      "Decided",
+      "Application Denied",
+      "2026-12-22"
+    ],
+    "26A861": [
+      "Decided",
+      "Application Denied",
+      "2026-12-16"
+    ],
+    "26A873": [
+      "Decided",
+      "Application Denied",
+      "2026-12-17"
+    ],
+    "26A886": [
+      "Decided",
+      "Application Denied",
+      "2026-12-22"
+    ],
+    "26A890": [
+      "Decided",
+      "Application Denied",
+      "2026-12-21"
+    ],
+    "26A891": [
+      "Decided",
+      "Application Denied",
+      "2026-12-21"
+    ],
+    "26A894": [
+      "Decided",
+      "Application Denied",
+      "2026-12-22"
+    ],
+    "26A895": [
+      "Pending",
+      null,
+      null
+    ],
+    "26A919": [
+      "Pending",
+      null,
+      null
+    ],
+    "26A508": [
+      "Decided",
+      "Application Denied",
+      "2026-12-14"
+    ],
+    "26A532": [
+      "Decided",
+      "Application Denied",
+      "2026-12-14"
+    ],
+    "26A612": [
+      "Decided",
+      "Application Denied",
+      "2026-12-14"
+    ],
+    "26A458": [
+      "Decided",
+      "Application Denied",
+      "2026-12-15"
+    ],
+    "26A795": [
+      "Pending",
+      null,
+      null
+    ],
+    "26A644": [
+      "Pending",
+      null,
+      null
+    ]
+  },
+  "proceedings": {
+    "26A808": [
+      [
+        "2026-11-30",
+        "Application (26A808) for a stay, submitted to Justice Kagan."
+      ],
+      [
+        "2026-12-08",
+        "Application (26A808) denied by Justice Kagan."
+      ]
+    ],
+    "26A815": [
+      [
+        "2026-12-08",
+        "Application (26A815) for a stay of execution, submitted to Justice Thomas."
+      ],
+      [
+        "2026-12-10",
+        "Application referred to the Court by Justice Thomas."
+      ],
+      [
+        "2026-12-10",
+        "Application denied by the Court. Review in 26-6349 also denied."
+      ]
+    ],
+    "26A841": [
+      [
+        "2026-12-10",
+        "Application (26A841) for a stay, submitted to Justice Kagan."
+      ],
+      [
+        "2026-12-11",
+        "Justice Kagan entered an interim stay pending further order and requested a response by December 18."
+      ]
+    ],
+    "26A855": [
+      [
+        "2026-12-09",
+        "Application (26A855) for a writ of injunction pending appeal, submitted to Justice Kavanaugh."
+      ],
+      [
+        "2026-12-16",
+        "Application (26A855) denied by Justice Kavanaugh."
+      ],
+      [
+        "2026-12-21",
+        "The renewed request was not accepted for filing."
+      ],
+      [
+        "2026-12-23",
+        "Application renewed and submitted."
+      ]
+    ],
+    "26A857": [
+      [
+        "2026-11-21",
+        "Application (26A857) for a stay, submitted to Justice Jackson."
+      ],
+      [
+        "2026-12-18",
+        "Application (26A857) denied by Justice Jackson."
+      ]
+    ],
+    "26A859": [
+      [
+        "2026-12-04",
+        "Application (26A859) for a stay, submitted to Justice Thomas."
+      ],
+      [
+        "2026-12-22",
+        "Application (26A859) denied by Justice Thomas."
+      ]
+    ],
+    "26A861": [
+      [
+        "2026-12-01",
+        "Application (26A861) for a stay, submitted to Justice Kagan."
+      ],
+      [
+        "2026-12-16",
+        "Application (26A861) denied by Justice Kagan."
+      ]
+    ],
+    "26A873": [
+      [
+        "2026-12-09",
+        "Application (26A873) for writ of injunction, submitted to Justice Sotomayor."
+      ],
+      [
+        "2026-12-17",
+        "Application (26A873) denied by Justice Sotomayor."
+      ]
+    ],
+    "26A886": [
+      [
+        "2026-12-17",
+        "Application (26A886) for a stay, submitted to Justice Kagan."
+      ],
+      [
+        "2026-12-22",
+        "Application (26A886) denied by Justice Kagan."
+      ]
+    ],
+    "26A890": [
+      [
+        "2026-11-23",
+        "Application (26A890) for a stay, submitted to Justice Kagan."
+      ],
+      [
+        "2026-12-21",
+        "Application (26A890) denied by Justice Kagan."
+      ]
+    ],
+    "26A891": [
+      [
+        "2026-12-08",
+        "Application (26A891) for a stay, submitted to Justice Kagan."
+      ],
+      [
+        "2026-12-21",
+        "Application (26A891) denied by Justice Kagan."
+      ],
+      [
+        "2026-12-14",
+        "Supplemental brief filed by the applicants."
+      ]
+    ],
+    "26A894": [
+      [
+        "2026-09-22",
+        "Application (26A894) for a certificate of appealability, submitted to Justice Kagan."
+      ],
+      [
+        "2026-12-22",
+        "Application (26A894) denied by Justice Kagan."
+      ]
+    ],
+    "26A895": [
+      [
+        "2026-12-10",
+        "Application (26A895) for a stay, submitted to Justice Thomas."
+      ]
+    ],
+    "26A919": [
+      [
+        "2026-12-20",
+        "Application (26A919) for a stay, submitted to Justice Thomas."
+      ]
+    ],
+    "26A508": [
+      [
+        "2026-12-14",
+        "Application denied by the Court."
+      ]
+    ],
+    "26A532": [
+      [
+        "2026-12-14",
+        "Application denied by the Court."
+      ]
+    ],
+    "26A612": [
+      [
+        "2026-12-14",
+        "Application denied by the Court."
+      ]
+    ],
+    "26A458": [
+      [
+        "2026-12-15",
+        "Justice Kagan referred the application to the Court."
+      ],
+      [
+        "2026-12-15",
+        "Application for an injunction pending appeal denied by the Court. Justice Alito dissented, joined by Justice Thomas."
+      ]
+    ],
+    "26A795": [
+      [
+        "2026-12-09",
+        "Application denied as moot by Justice Gorsuch."
+      ],
+      [
+        "2026-12-09",
+        "Application refiled and submitted to Justice Thomas."
+      ]
+    ],
+    "26A644": [
+      [
+        "2026-12-09",
+        "Distributed for the January 8, 2027 conference."
+      ]
+    ],
+    "25-1408": [
+      [
+        "2026-12-14",
+        "The Court granted permission to omit printing the joint appendix."
+      ]
+    ],
+    "26-239": [
+      [
+        "2026-12-14",
+        "The Court granted permission to omit printing the joint appendix."
+      ]
+    ],
+    "25-1131": [
+      [
+        "2026-12-18",
+        "The United States requested leave to participate in divided argument."
+      ]
+    ],
+    "25-1349": [
+      [
+        "2026-12-21",
+        "The United States requested leave to participate in divided argument."
+      ],
+      [
+        "2026-12-22",
+        "The respondent resubmitted the December 14 brief."
+      ]
+    ],
+    "25-1223": [
+      [
+        "2026-12-15",
+        "The Court received the district court record electronically."
+      ]
+    ],
+    "26-12": [
+      [
+        "2026-12-09",
+        "Motion distributed for the January 8, 2027 conference."
+      ]
+    ],
+    "24-1016": [
+      [
+        "2026-12-21",
+        "Sealed materials received from the district court."
+      ]
+    ],
+    "25-459": [
+      [
+        "2026-12-09",
+        "The Court reversed the judgment and remanded the case."
+      ],
+      [
+        "2026-12-10",
+        "The Court posted a revision of the slip opinion."
+      ]
+    ]
+  },
+  "orders": [
+    {
+      "date": "2026-12-16",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121626zr_8n59.pdf",
+      "pages": 11,
+      "kind": "Miscellaneous Order",
+      "title": "Grants of review and other orders",
+      "dockets": [
+        "161, Orig.",
+        "26-96",
+        "26-109",
+        "26-142",
+        "26-452",
+        "26-116",
+        "26-117",
+        "26-118"
+      ],
+      "sourceIndex": "https://www.supremecourt.gov/orders/ordersofthecourt/26",
+      "circuitSourceUrl": "https://www.supremecourt.gov/orders/ordersbycircuit/ordercasebycircuit/121626OrderCasesByCircuit"
+    },
+    {
+      "date": "2026-12-16",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/26-116_10n2.pdf",
+      "pages": 10,
+      "kind": "Opinion relating to an order",
+      "title": "Allen v. Caster",
+      "dockets": [
+        "26-116",
+        "26-117",
+        "26-118"
+      ],
+      "sourceIndex": "https://www.supremecourt.gov/opinions/relatingtoorders/26"
+    },
+    {
+      "date": "2026-12-15",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/26a458_4gd5.pdf",
+      "pages": 6,
+      "kind": "Opinion relating to an order",
+      "title": "K. M. K. v. Washington Interscholastic Activities Association",
+      "dockets": [
+        "26A458"
+      ],
+      "sourceIndex": "https://www.supremecourt.gov/opinions/relatingtoorders/26"
+    },
+    {
+      "date": "2026-12-14",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121426zor_h3cj.pdf",
+      "pages": 7,
+      "kind": "Order List",
+      "title": "Order List",
+      "dockets": [
+        "26A508",
+        "26A532",
+        "26A612",
+        "25-1408",
+        "26-239",
+        "26-5784",
+        "26-6106",
+        "25-1360",
+        "26-8",
+        "26-19",
+        "26-97",
+        "26-110",
+        "26-163",
+        "26-170",
+        "26-187",
+        "26-256",
+        "26-257",
+        "26-284",
+        "26-316",
+        "26-454",
+        "26-482",
+        "26-485",
+        "26-486",
+        "26-488",
+        "26-490",
+        "26-497",
+        "26-500",
+        "26-509",
+        "26-515",
+        "26-525",
+        "26-539",
+        "26-554",
+        "26-560",
+        "26-590",
+        "26-597",
+        "26-606",
+        "26-629",
+        "26-638",
+        "26-639",
+        "26-641",
+        "26-5221",
+        "26-5494",
+        "26-5726",
+        "26-5776",
+        "26-5781",
+        "26-5787",
+        "26-5791",
+        "26-5793",
+        "26-5794",
+        "26-5803",
+        "26-5817",
+        "26-5833",
+        "26-5893",
+        "26-5909",
+        "26-5911",
+        "26-5933",
+        "26-5957",
+        "26-5958",
+        "26-5965",
+        "26-5971",
+        "26-5972",
+        "26-5987",
+        "26-6005",
+        "26-6035",
+        "26-6047",
+        "26-6053",
+        "26-6054",
+        "26-6055",
+        "26-6057",
+        "26-6058",
+        "26-6064",
+        "26-6065",
+        "26-6066",
+        "26-6069",
+        "26-6070",
+        "26-6071",
+        "26-6073",
+        "26-6074",
+        "26-6075",
+        "26-6077",
+        "26-6079",
+        "26-6081",
+        "26-6084",
+        "26-6086",
+        "26-6088",
+        "26-6091",
+        "26-6099",
+        "26-6109",
+        "26-6111",
+        "26-6114",
+        "26-6121",
+        "26-6123",
+        "26-6125",
+        "26-6126",
+        "26-6132",
+        "26-6133",
+        "26-6141",
+        "26-6144",
+        "26-6145",
+        "26-6150",
+        "26-6152",
+        "26-6153",
+        "26-6010",
+        "26-6143",
+        "26-6217",
+        "26-6228",
+        "26-484",
+        "26-544",
+        "26-6117",
+        "25-1249",
+        "25-1356",
+        "25-7594",
+        "25-7618",
+        "26-192",
+        "26-5096",
+        "26-5152",
+        "26-5176",
+        "26-5197",
+        "26-5205",
+        "26-5207",
+        "26-5218",
+        "26-5232",
+        "26-5436",
+        "26-5459",
+        "26-5622"
+      ],
+      "sourceIndex": "https://www.supremecourt.gov/orders/ordersofthecourt/26",
+      "circuitSourceUrl": "https://www.supremecourt.gov/orders/ordersbycircuit/ordercasebycircuit/121426OrderCasesByCircuit"
+    },
+    {
+      "date": "2026-12-11",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121126zr1_o75q.pdf",
+      "pages": 1,
+      "kind": "Miscellaneous Order",
+      "title": "Mullin v. National TPS Alliance",
+      "dockets": [
+        "26A841"
+      ],
+      "sourceIndex": "https://www.supremecourt.gov/orders/ordersofthecourt/26"
+    },
+    {
+      "date": "2026-12-11",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121126zr_8758.pdf",
+      "pages": 1,
+      "kind": "Miscellaneous Order",
+      "title": "Grants of review and consolidation",
+      "dockets": [
+        "26-199",
+        "26-201",
+        "26-304",
+        "26-348"
+      ],
+      "sourceIndex": "https://www.supremecourt.gov/orders/ordersofthecourt/26"
+    },
+    {
+      "date": "2026-12-10",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121026zr_3d9g.pdf",
+      "pages": 1,
+      "kind": "Miscellaneous Order",
+      "title": "Crain v. Comerford",
+      "dockets": [
+        "26-6349",
+        "26A815"
+      ],
+      "sourceIndex": "https://www.supremecourt.gov/orders/ordersofthecourt/26"
+    }
+  ],
+  "arguments": [
+    {
+      "id": "25-1017",
+      "date": "2026-12-08",
+      "sourceUrl": "https://www.supremecourt.gov/oral_arguments/audio/2026/25-1017",
+      "audioUrl": "https://www.supremecourt.gov/media/audio/mp3files/25-1017.mp3",
+      "transcriptUrl": "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-1017_cb7d.pdf",
+      "pages": 167,
+      "advocates": [
+        [
+          "Gilbert C. Dickey",
+          "petitioner"
+        ],
+        [
+          "Hashim M. Mooppan",
+          "United States, as respondent supporting the petitioner"
+        ],
+        [
+          "Danielle M. Lang",
+          "respondents"
+        ]
+      ]
+    },
+    {
+      "id": "26-426",
+      "date": "2026-12-09",
+      "sourceUrl": "https://www.supremecourt.gov/oral_arguments/audio/2026/26-426",
+      "audioUrl": "https://www.supremecourt.gov/media/audio/mp3files/26-426.mp3",
+      "transcriptUrl": "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/26-426_j42k.pdf",
+      "pages": 131,
+      "advocates": [
+        [
+          "D. John Sauer",
+          "petitioners"
+        ],
+        [
+          "Matthew H. Adams",
+          "respondents"
+        ]
+      ]
+    },
+    {
+      "id": "25-965",
+      "date": "2026-12-09",
+      "sourceUrl": "https://www.supremecourt.gov/oral_arguments/audio/2026/25-965",
+      "audioUrl": "https://www.supremecourt.gov/media/audio/mp3files/25-965.mp3",
+      "transcriptUrl": "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-965_4315.pdf",
+      "pages": 99,
+      "advocates": [
+        [
+          "E. Joshua Rosenkranz",
+          "petitioner"
+        ],
+        [
+          "Aaron Z. Roper",
+          "United States, as amicus curiae supporting the petitioner"
+        ],
+        [
+          "Lisa S. Blatt",
+          "respondents"
+        ]
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "caseId": "25-459",
+      "date": "2026-12-09",
+      "label": "Opinion of the Court and concurrence (revised December 10)",
+      "type": "Opinion",
+      "category": "Decision",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/25-459_new_o7jp.pdf",
+      "pages": 22,
+      "sha256": "cf44a230108813bd5ee738093123cfdbfe686d749debbfe1ba7a07d6225044dd",
+      "extractor": "pdfplumber",
+      "splitSections": true,
+      "revised": "2026-12-10",
+      "revisionSourceUrl": "https://www.supremecourt.gov/opinions/26pdf/25-459diff_k5fm.pdf",
+      "opinionType": "Opinion of the Court",
+      "opinionAuthor": "Neil M. Gorsuch",
+      "decision": {
+        "holding": "A person can qualify as a consumer under the Video Privacy Protection Act by subscribing to a video provider’s newsletter. The subscription need not be for video content. The Court unanimously reversed the Sixth Circuit and sent the case back. Justice Gorsuch wrote for the Court. Justice Barrett also wrote separately.",
+        "result": "Reversed and Remanded",
+        "opinions": [
+          {
+            "author": "Neil M. Gorsuch",
+            "type": "Opinion of the Court",
+            "joinedBy": [
+              "John G. Roberts, Jr.",
+              "Clarence Thomas",
+              "Samuel A. Alito, Jr.",
+              "Sonia Sotomayor",
+              "Elena Kagan",
+              "Brett M. Kavanaugh",
+              "Amy Coney Barrett",
+              "Ketanji Brown Jackson"
+            ],
+            "sourceUrl": "https://www.supremecourt.gov/opinions/26pdf/25-459_new_o7jp.pdf",
+            "pageIndex": 3
+          },
+          {
+            "author": "Amy Coney Barrett",
+            "type": "Concurrence",
+            "joinedBy": [],
+            "sourceUrl": "https://www.supremecourt.gov/opinions/26pdf/25-459_new_o7jp.pdf",
+            "pageIndex": 15
+          }
+        ],
+        "vote": {
+          "label": "Unanimous",
+          "groups": [
+            {
+              "label": "For the Judgment",
+              "names": [
+                "John G. Roberts, Jr.",
+                "Clarence Thomas",
+                "Samuel A. Alito, Jr.",
+                "Sonia Sotomayor",
+                "Elena Kagan",
+                "Neil M. Gorsuch",
+                "Brett M. Kavanaugh",
+                "Amy Coney Barrett",
+                "Ketanji Brown Jackson"
+              ]
+            }
+          ],
+          "sourceUrl": "https://www.supremecourt.gov/docket/docketfiles/html/public/25-459.html"
+        }
+      }
+    },
+    {
+      "caseId": "26A458",
+      "date": "2026-12-15",
+      "label": "Order denying an injunction and Justice Alito’s dissent",
+      "type": "Order",
+      "category": "Decision",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/26a458_4gd5.pdf",
+      "pages": 6,
+      "decision": {
+        "holding": "The Court denied an injunction pending appeal. Justice Alito dissented, joined by Justice Thomas.",
+        "result": "Application Denied",
+        "opinions": [
+          {
+            "author": "Samuel A. Alito, Jr.",
+            "type": "Dissent",
+            "joinedBy": [
+              "Clarence Thomas"
+            ],
+            "sourceUrl": "https://www.supremecourt.gov/opinions/26pdf/26a458_4gd5.pdf",
+            "pageIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "26A508",
+      "date": "2026-12-14",
+      "label": "Order list, page 1",
+      "type": "Order",
+      "category": "Decision",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121426zor_h3cj.pdf",
+      "pages": 7
+    },
+    {
+      "caseId": "26A532",
+      "date": "2026-12-14",
+      "label": "Order list, page 1",
+      "type": "Order",
+      "category": "Decision",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121426zor_h3cj.pdf",
+      "pages": 7
+    },
+    {
+      "caseId": "26A612",
+      "date": "2026-12-14",
+      "label": "Order list, page 1",
+      "type": "Order",
+      "category": "Decision",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121426zor_h3cj.pdf",
+      "pages": 7
+    },
+    {
+      "caseId": "26A815",
+      "date": "2026-12-10",
+      "label": "Order denying the stay and petition",
+      "type": "Order",
+      "category": "Decision",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121026zr_3d9g.pdf",
+      "pages": 1
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-11",
+      "label": "Interim stay and request for response",
+      "type": "Order",
+      "category": "Decision",
+      "url": "https://www.supremecourt.gov/orders/courtorders/121126zr1_o75q.pdf",
+      "pages": 1
+    },
+    {
+      "caseId": "25-579",
+      "date": "2026-12-10",
+      "label": "Solicitor General’s letter on the NEPA amendment",
+      "type": "Letter",
+      "category": "Other",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-579/437321/20261210194653503_letter%2025-579.pdf",
+      "pages": 5,
+      "activity": "Solicitor General’s letter on the NEPA amendment filed."
+    },
+    {
+      "caseId": "25-579",
+      "date": "2026-12-14",
+      "label": "Respondent’s letter in reply",
+      "type": "Letter",
+      "category": "Other",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-579/437456/20261214102404028_25-579_Prutehi%20Guahan%20Letter%20Response.pdf",
+      "pages": 2,
+      "activity": "Respondent’s letter in reply filed."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-16",
+      "label": "Respondent’s brief",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/437772/20261216114802776_MSJB%20v.%20Frederic%20-%20Merits%20Response%20Brief%20FILE.pdf",
+      "pages": 64,
+      "activity": "Respondent’s brief filed."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-23",
+      "label": "Amicus brief of Americans United for Separation of Church and State (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/438489/20261223091726637_Missionaries%20of%20St.%20John%20the%20Baptist%20AU%20Amicus%20Br.%20Final.pdf",
+      "pages": 42,
+      "activity": "Amicus brief of Americans United for Separation of Church and State (submitted)."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-23",
+      "label": "Amicus brief of Freedom From Religion Foundation (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/438493/20261223092903556_25-1131%20Amicus%20Brief.pdf",
+      "pages": 23,
+      "activity": "Amicus brief of Freedom From Religion Foundation (submitted)."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-23",
+      "label": "Amicus brief of Local Government Legal Center (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/438538/20261223110826667_25-1131%20Amicus%20Brief.pdf",
+      "pages": 32,
+      "activity": "Amicus brief of Local Government Legal Center (submitted)."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-23",
+      "label": "Amicus brief of American Atheists, Inc. (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/438571/20261223130136213_25-1131acAmericanAtheistsInc.pdf",
+      "pages": 27,
+      "activity": "Amicus brief of American Atheists, Inc. (submitted)."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-23",
+      "label": "Amicus brief of District of Columbia, Massachusetts, and 13 States (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/438613/20261223143811481_Missionaries%20brief.pdf",
+      "pages": 46,
+      "activity": "Amicus brief of District of Columbia, Massachusetts, and 13 States (submitted)."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-23",
+      "label": "Amicus brief of Land Use and Religious Liberty Scholars (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/438654/20261223172942953_01%20Amicus%20Brief.pdf",
+      "pages": 34,
+      "activity": "Amicus brief of Land Use and Religious Liberty Scholars (submitted)."
+    },
+    {
+      "caseId": "25-1131",
+      "date": "2026-12-23",
+      "label": "Amicus brief of Constitutional Law Professors Marci A. Hamilton and Leslie C. Griffin (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1131/438657/20261223174424389_25-1131%20Amicus%20Brief.pdf",
+      "pages": 34,
+      "activity": "Amicus brief of Constitutional Law Professors Marci A. Hamilton and Leslie C. Griffin (submitted)."
+    },
+    {
+      "caseId": "25-1223",
+      "date": "2026-12-21",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1223/438232/20261221135731177_Montoya%20-%20Reply%20Brief%20for%20Petitioner.pdf",
+      "pages": 35,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "25-1311",
+      "date": "2026-12-14",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1311/437546/20261214150942126_2026-12-14%20No.%2025-1311%20Apple%20Merits%20Reply%20Brief.pdf",
+      "pages": 29,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "25-1343",
+      "date": "2026-12-14",
+      "label": "Amicus brief of Iowa, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1343/437462/20261214110318120_12.11%20-%202%20-%20Blanche%20v.%20Ozurumba.pdf",
+      "pages": 29,
+      "activity": "Amicus brief of Iowa, et al. filed."
+    },
+    {
+      "caseId": "25-1343",
+      "date": "2026-12-14",
+      "label": "Amicus brief of Federation for American Immigration Reform",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1343/437563/20261214161208288_25-1343%20Amicus%20Brief.pdf",
+      "pages": 14,
+      "activity": "Amicus brief of Federation for American Immigration Reform filed."
+    },
+    {
+      "caseId": "25-1349",
+      "date": "2026-12-14",
+      "label": "Respondent’s brief (resubmitted December 22)",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1349/437596/20261218112327673_25-1349%20Corrected%20Brief.pdf",
+      "pages": 66,
+      "activity": "Respondent’s brief filed."
+    },
+    {
+      "caseId": "25-1349",
+      "date": "2026-12-18",
+      "label": "Amicus brief of American Retirees Association",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1349/438097/20261218131308502_AraMarschner_Res_Amicus%20Document%20December%2018%202026%20EFile.pdf",
+      "pages": 22,
+      "activity": "Amicus brief of American Retirees Association filed."
+    },
+    {
+      "caseId": "25-1349",
+      "date": "2026-12-18",
+      "label": "Amicus brief of VeteranHope.org",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1349/438132/20261218170046488_261217a%20AC%20for%20efiling.pdf",
+      "pages": 43,
+      "activity": "Amicus brief of VeteranHope.org filed."
+    },
+    {
+      "caseId": "25-1349",
+      "date": "2026-12-21",
+      "label": "Amicus brief of United States",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1349/438311/20261221174639295_Marschner%20v.%20Marschner%2025-1349%20amicus%20brief.pdf",
+      "pages": 39,
+      "activity": "Amicus brief of United States filed."
+    },
+    {
+      "caseId": "25-1349",
+      "date": "2026-12-21",
+      "label": "Amicus brief of Service Women's Action Network",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1349/438207/20261221121653428_25-1349_Amicus%20Brief.pdf",
+      "pages": 42,
+      "activity": "Amicus brief of Service Women's Action Network filed."
+    },
+    {
+      "caseId": "25-1349",
+      "date": "2026-12-21",
+      "label": "Amicus brief of Military-Veterans Advocacy, Inc. (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1349/438298/20261221163626560_MVA%20Marschner%20Amicus%20Brief.pdf",
+      "pages": 49,
+      "activity": "Amicus brief of Military-Veterans Advocacy, Inc. (submitted)."
+    },
+    {
+      "caseId": "25-1408",
+      "date": "2026-12-21",
+      "label": "Petitioner’s opening brief",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1408/438285/20261221155819788_2026-12-21%20-%20SCT%2025-1408%20-%20GS%20Bank%20Merits%20Br.%20with%20Addendum.pdf",
+      "pages": 88,
+      "activity": "Petitioner’s opening brief filed."
+    },
+    {
+      "caseId": "25-1408",
+      "date": "2026-12-22",
+      "label": "Amicus brief of American Bankers Association (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1408/438429/20261222154239862_261221a%20AC%20for%20efiling.pdf",
+      "pages": 38,
+      "activity": "Amicus brief of American Bankers Association (submitted)."
+    },
+    {
+      "caseId": "25-1408",
+      "date": "2026-12-23",
+      "label": "Amicus brief of The American College of Bankruptcy (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-1408/438586/20261223131809511_25-1408%20Amicus%20Brief%20of%20The%20American%20College%20of%20Bankruptcy.pdf",
+      "pages": 16,
+      "activity": "Amicus brief of The American College of Bankruptcy (submitted)."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of Federal Defender Amicus Committee",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437336/20261211101641541_No.%2025-7026%20acFederalDefenderAmicusCommittee.pdf",
+      "pages": 29,
+      "activity": "Amicus brief of Federal Defender Amicus Committee filed."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of Former Federal Judges",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437396/20261211141200646_25-7026%20Amicus%20Brief%20of%20Former%20Federal%20Judges.pdf",
+      "pages": 19,
+      "activity": "Amicus brief of Former Federal Judges filed."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of Professor Michael T. Morley",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437409/20261211145324816_25-7026%20Amicus%20Brief.pdf",
+      "pages": 44,
+      "activity": "Amicus brief of Professor Michael T. Morley filed."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of Quattrone Wrongful Convictions Appellate Clinic",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437338/20261211103456575_BerryQuattrone_Pet_Amicus%20Document%20December%2011%202026%20EFile.pdf",
+      "pages": 18,
+      "activity": "Amicus brief of Quattrone Wrongful Convictions Appellate Clinic filed."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of Habeas Professors",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437422/20261211154300398_Profs%20merits%20amicus%20brief%20Berry%20v.%20U.S.%20No.%2025-7026.pdf",
+      "pages": 29,
+      "activity": "Amicus brief of Habeas Professors filed."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of National Association of Criminal Defense Lawyers",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437363/20261211121921500_NACDL%20Merits%20Stage%20Amicus.pdf",
+      "pages": 35,
+      "activity": "Amicus brief of National Association of Criminal Defense Lawyers filed."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of Appellate Advocates, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437343/20261211105754917_261207a%20AC%20for%20efiling.pdf",
+      "pages": 26,
+      "activity": "Amicus brief of Appellate Advocates, et al. filed."
+    },
+    {
+      "caseId": "25-7026",
+      "date": "2026-12-11",
+      "label": "Amicus brief of Due Process Institute",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/25/25-7026/437364/20261211121720056_Due%20Process%20Institute_Berry_Amicus%20Brief.pdf",
+      "pages": 30,
+      "activity": "Amicus brief of Due Process Institute filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-10",
+      "label": "Petitioner’s opening brief",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/435241/20261210104403858_AFEF%20Brief%20on%20Merits.pdf",
+      "pages": 51,
+      "activity": "Petitioner’s opening brief filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-10",
+      "label": "Joint appendix",
+      "type": "Appendix",
+      "category": "Appendices",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/435244/20261210104709300_AFEF%20JOINT%20APPX.pdf",
+      "pages": 33,
+      "activity": "Joint appendix filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-11",
+      "label": "Amicus brief of The Beacon Center of Tennessee, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437350/20261211112432967_26-12%20Amicus%20Brief.pdf",
+      "pages": 19,
+      "activity": "Amicus brief of The Beacon Center of Tennessee, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of United States",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/438014/20261217195051655_26-12_AFEF_FINAL.pdf",
+      "pages": 37,
+      "activity": "Amicus brief of United States filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Nicholas O. Stephanopoulos",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437956/20261217144944443_26-12_Stephanopoulos%20Amicus%20Brief.pdf",
+      "pages": 42,
+      "activity": "Amicus brief of Nicholas O. Stephanopoulos filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of American Center for Law and Justice",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437870/20261217085333657_26-12%20Amicus%20Brief%20of%20The%20American%20Center%20for%20Law%20and%20Justice.pdf",
+      "pages": 22,
+      "activity": "Amicus brief of American Center for Law and Justice filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Jonathan Roberts",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437978/20261217155407333_Montgomery%20County-Roberts%20Amicus%20Brief.pdf",
+      "pages": 23,
+      "activity": "Amicus brief of Jonathan Roberts filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of The Buckeye Institute, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437925/20261217122440261_The%20Buckeye%20Institute%20et%20al%20Amicus%20Brief%20in%20Association%20for%20Education%20Fairness%20v.%20Montgomery%20County%20Board%20of%20Education.pdf",
+      "pages": 36,
+      "activity": "Amicus brief of The Buckeye Institute, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of American Civil Rights Project, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437936/20261217133005448_Merits%20Brief%20-%20PDF-A.pdf",
+      "pages": 27,
+      "activity": "Amicus brief of American Civil Rights Project, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Professor Brian T. Fitzpatrick",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437877/20261217095751003_Fitzpatrick%20AEF%20Amicus%20Brief%20FINAL.pdf",
+      "pages": 20,
+      "activity": "Amicus brief of Professor Brian T. Fitzpatrick filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Students Who Oppose Racial Discrimination, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437899/20261217110704036_26-12_Amicus%20Brief.pdf",
+      "pages": 36,
+      "activity": "Amicus brief of Students Who Oppose Racial Discrimination, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of America First Legal Foundation, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/438006/20261217170456204_Brief.pdf",
+      "pages": 36,
+      "activity": "Amicus brief of America First Legal Foundation, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Cato Institute",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437947/20261217144107748_AFEF%20v.%20Montgomery%20Cnty_Final.pdf",
+      "pages": 36,
+      "activity": "Amicus brief of Cato Institute filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Asian American Coalition for Education, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437910/20261217113950611_26-12%20Amicus%20Brief.pdf",
+      "pages": 42,
+      "activity": "Amicus brief of Asian American Coalition for Education, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Wisconsin Institute for Law & Liberty Inc.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437880/20261217100125792_26-12%20Amicus%20Brief%20of%20Wisconsin%20Institute%20for%20Law%20and%20LIberty.pdf",
+      "pages": 28,
+      "activity": "Amicus brief of Wisconsin Institute for Law & Liberty Inc. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of West Virginia",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437893/20261217103200707_Assn%20for%20Educ%20Fairness%20WV%20Brief.pdf",
+      "pages": 23,
+      "activity": "Amicus brief of West Virginia filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Individual Rights Foundation",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437979/20261217155545013_26-12_Amicus%20Brief.pdf",
+      "pages": 31,
+      "activity": "Amicus brief of Individual Rights Foundation filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Yi Fang Chen and her children",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/438000/20261217165052430_No.%2026-12%20acYi%20FangChen.pdf",
+      "pages": 35,
+      "activity": "Amicus brief of Yi Fang Chen and her children filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Students for Fair Admissions, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/437901/20261217112129341_26-12%20Amicus%20Brief.pdf",
+      "pages": 43,
+      "activity": "Amicus brief of Students for Fair Admissions, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of Louis D. Brandeis Center for Human Rights Under Law, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/438018/20261217201708895_26-12%20Brief%20of%20Amici%20Curiae.pdf",
+      "pages": 20,
+      "activity": "Amicus brief of Louis D. Brandeis Center for Human Rights Under Law, et al. filed."
+    },
+    {
+      "caseId": "26-12",
+      "date": "2026-12-17",
+      "label": "Amicus brief of National Association for the Advancement of Chinese (American) People (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-12/438016/20261217195022788_Br_of_Huang_NAACAP__26-12.pdf",
+      "pages": 28,
+      "activity": "Amicus brief of National Association for the Advancement of Chinese (American) People (submitted)."
+    },
+    {
+      "caseId": "26-204",
+      "date": "2026-12-10",
+      "label": "Amicus brief of National Beer Wholesalers Association",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-204/435236/20261210101452069_26-204%20Amicus%20Brief.pdf",
+      "pages": 38,
+      "activity": "Amicus brief of National Beer Wholesalers Association filed."
+    },
+    {
+      "caseId": "26-204",
+      "date": "2026-12-10",
+      "label": "Amicus brief of Brady Center to Prevent Gun Violence, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-204/437273/20261210150946515_26-204%20tsac%20BradyCenterToPreventGunViolence.pdf",
+      "pages": 33,
+      "activity": "Amicus brief of Brady Center to Prevent Gun Violence, et al. filed."
+    },
+    {
+      "caseId": "26-204",
+      "date": "2026-12-10",
+      "label": "Amicus brief of The Tax Law Center at NYU Law",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-204/437315/20261210165159393_26-204%20Brief%20of%20Amicus.pdf",
+      "pages": 30,
+      "activity": "Amicus brief of The Tax Law Center at NYU Law filed."
+    },
+    {
+      "caseId": "26-204",
+      "date": "2026-12-10",
+      "label": "Amicus brief of Constitutional Accountability Center",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-204/437319/20261210173851063_McNutt%20CAC%20Amicus%20Brief%20FINAL%20FOR%20FILING.pdf",
+      "pages": 40,
+      "activity": "Amicus brief of Constitutional Accountability Center filed."
+    },
+    {
+      "caseId": "26-348",
+      "date": "2026-09-15",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-348/424291/20260915133157135_NYOAG%20Petition.pdf",
+      "pages": 142,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-348",
+      "date": "2026-11-02",
+      "label": "Brief in opposition",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-348/431478/20261102115150497_26-348%20-%20Brief%20in%20Opposition.pdf",
+      "pages": 42,
+      "activity": "Brief in opposition filed."
+    },
+    {
+      "caseId": "26-348",
+      "date": "2026-11-16",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-348/432872/20261116152202258_26-348%20NYOAG%20Cert%20Reply.pdf",
+      "pages": 9,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "26-142",
+      "date": "2026-07-28",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-142/417503/20260730165551636_US%20v.%20Carroll%2026-142%20-%20Cert.%20Pet_2.pdf",
+      "pages": 157,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-142",
+      "date": "2026-09-22",
+      "label": "Amicus brief of David Boyle",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-142/425266/20260922180055445_26-142_bsac_DavidBoyle.pdf",
+      "pages": 33,
+      "activity": "Amicus brief of David Boyle filed."
+    },
+    {
+      "caseId": "26-142",
+      "date": "2026-10-30",
+      "label": "Brief in opposition",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-142/431409/20261030234059938_Brief%20in%20Opposition.pdf",
+      "pages": 64,
+      "activity": "Brief in opposition filed."
+    },
+    {
+      "caseId": "26-142",
+      "date": "2026-11-16",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-142/432912/20261116181106247_26-142_United_States_v_Carroll_cert_reply%20v.9.pdf",
+      "pages": 15,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "26-452",
+      "date": "2026-10-01",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-452/428165/20261001113457240_26-__PetitionForWritOfCertiorari.pdf",
+      "pages": 303,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-452",
+      "date": "2026-11-04",
+      "label": "Brief in opposition",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-452/431798/20261104121930705_26-452%20Brief%20in%20Opposition.pdf",
+      "pages": 21,
+      "activity": "Brief in opposition filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-07-20",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/416900/20260720144819555_Shoshone-Bannock%20Cert%20Pet.pdf",
+      "pages": 197,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-08-20",
+      "label": "Amicus brief of The National Association of Manufacturers, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/419561/20260820095437058_NAM%20-%20Simplot%20SCOTUS%20Cert%20Amicus%20Brief%20-%20Filing.pdf",
+      "pages": 23,
+      "activity": "Amicus brief of The National Association of Manufacturers, et al. filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-08-20",
+      "label": "Amicus brief of Idaho Governor Brad Little, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/419635/20260820144418071_Simplot_Amicus_Cert_Stage.pdf",
+      "pages": 20,
+      "activity": "Amicus brief of Idaho Governor Brad Little, et al. filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-08-20",
+      "label": "Amicus brief of National Mining Association",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/419698/20260820163248466_26-96%2026-109_Brief%20of%20Amicus.pdf",
+      "pages": 21,
+      "activity": "Amicus brief of National Mining Association filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-08-20",
+      "label": "Amicus brief of Mountain States Legal Foundation",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/419623/20260820133533915_Simplot%20Amicus%20Final.pdf",
+      "pages": 30,
+      "activity": "Amicus brief of Mountain States Legal Foundation filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-08-20",
+      "label": "Amicus brief of Chamber of Commerce of the United States of America",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/419711/20260820165210244_Chamber%20of%20Commerce%20Amicus%20Brief%20-%20Simplot%20v.%20Shoshone%20Bannock.pdf",
+      "pages": 23,
+      "activity": "Amicus brief of Chamber of Commerce of the United States of America filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-10-21",
+      "label": "Brief in opposition",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/430254/20261021135450164_Shoshone%20Brief%20in%20Opposition.pdf",
+      "pages": 49,
+      "activity": "Brief in opposition filed."
+    },
+    {
+      "caseId": "26-96",
+      "date": "2026-11-03",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-96/431727/20261103155614342_26-96%20Shoshone-Bannock%20Cert%20Reply.pdf",
+      "pages": 15,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-07-20",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/416894/20260720145512797_Simplot%20-%20Petition%20for%20Writ%20of%20Certiorari.pdf",
+      "pages": 44,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-07-20",
+      "label": "Appendix to the petition",
+      "type": "Appendix",
+      "category": "Appendices",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/416894/20260720145525572_Simplot%20-%20Appendix%20to%20Petition.pdf",
+      "pages": 171,
+      "activity": "Appendix to the petition filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-08-20",
+      "label": "Amicus brief of The National Association of Manufacturers, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/419562/20260820095948605_NAM%20-%20Simplot%20SCOTUS%20Cert%20Amicus%20Brief%20-%20Filing.pdf",
+      "pages": 23,
+      "activity": "Amicus brief of The National Association of Manufacturers, et al. filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-08-20",
+      "label": "Amicus brief of Idaho Governor Brad Little, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/419651/20260820144653285_Simplot_Amicus_Cert_Stage.pdf",
+      "pages": 20,
+      "activity": "Amicus brief of Idaho Governor Brad Little, et al. filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-08-20",
+      "label": "Amicus brief of National Mining Association",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/419700/20260820163802141_26-96%2026-109_Brief%20of%20Amicus.pdf",
+      "pages": 21,
+      "activity": "Amicus brief of National Mining Association filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-08-20",
+      "label": "Amicus brief of Chamber of Commerce of the United States of America",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/419714/20260820170445908_Chamber%20of%20Commerce%20Amicus%20Brief%20-%20Simplot%20v.%20Shoshone%20Bannock.pdf",
+      "pages": 23,
+      "activity": "Amicus brief of Chamber of Commerce of the United States of America filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-08-20",
+      "label": "Amicus brief of Mountain States Legal Foundation",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/420052/20260825124557775_26-96%20and%2026-109_AMICUS%20CURIAE%20BRIEF.pdf",
+      "pages": 30,
+      "activity": "Amicus brief of Mountain States Legal Foundation filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-10-21",
+      "label": "Brief in opposition",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/430255/20261021140941444_Shoshone%20Brief%20in%20Opposition.pdf",
+      "pages": 49,
+      "activity": "Brief in opposition filed."
+    },
+    {
+      "caseId": "26-109",
+      "date": "2026-11-03",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-109/431685/20261103131815378_Simplot%20-%20Reply%20in%20Support%20of%20Petition%20for%20Writ%20of%20Certiorari.pdf",
+      "pages": 18,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-08-10",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/419014/20260813171321950_No.___HISA_Petition_For_A_Writ_Of_Certiorari.pdf",
+      "pages": 51,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-08-10",
+      "label": "Appendix to the petition",
+      "type": "Appendix",
+      "category": "Appendices",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/419014/20260813171329901_No.___HISA_Petition_Appendix.pdf",
+      "pages": 184,
+      "activity": "Appendix to the petition filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-09-11",
+      "label": "Response from National Horsemen's Benevolent and Protective Association, et al.",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/423984/20260911171820036_2026%20Consolidated%20Response%20to%20HISA%20and%20FTC%20v10%20-%206.125x9.25.pdf",
+      "pages": 53,
+      "activity": "Response from National Horsemen's Benevolent and Protective Association, et al. filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-09-16",
+      "label": "Amicus brief of Alexander Volokh, et al.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/424580/20260916162320927_26-199%20Amicus%20Brief.pdf",
+      "pages": 35,
+      "activity": "Amicus brief of Alexander Volokh, et al. filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-09-16",
+      "label": "Response from Gulf Coast Racing L.L.C., et al.",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/424493/20260916125014368_26-199%2026-201%20Gulf%20Coast%20Racing%20Consolidated%20Brief%20in%20Response.pdf",
+      "pages": 18,
+      "activity": "Response from Gulf Coast Racing L.L.C., et al. filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-09-16",
+      "label": "Response from Texas, et al.",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/424519/20260916135049793_26-199%20and%2026-201_Brief%20in%20Opposition.pdf",
+      "pages": 8,
+      "activity": "Response from Texas, et al. filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-09-16",
+      "label": "Amicus brief of Repole Stable, Inc.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/424465/20260916113631569_26-199%20%2026-201%20%2026-332%20%2026-335%20Amicus%20Brief.pdf",
+      "pages": 28,
+      "activity": "Amicus brief of Repole Stable, Inc. filed."
+    },
+    {
+      "caseId": "26-199",
+      "date": "2026-09-30",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-199/426026/20260930114512997_No._26-199_HISA_Reply_Brief_for_Petitioners.pdf",
+      "pages": 12,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "26-201",
+      "date": "2026-08-14",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-201/419137/20260814154348153_National%20Horsemen%20Petition.pdf",
+      "pages": 137,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-201",
+      "date": "2026-09-11",
+      "label": "Response from National Horsemen's Benevolent and Protective Association, et al.",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-201/423990/20260911175301951_2026%20Consolidated%20Response%20to%20HISA%20and%20FTC%20v10%20-%206.125x9.25.pdf",
+      "pages": 53,
+      "activity": "Response from National Horsemen's Benevolent and Protective Association, et al. filed."
+    },
+    {
+      "caseId": "26-201",
+      "date": "2026-09-16",
+      "label": "Response from Gulf Coast Racing, L.L.P., et al.",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-201/424501/20260916130243060_26-199%2026-201%20Gulf%20Coast%20Racing%20Consolidated%20Brief%20in%20Response.pdf",
+      "pages": 18,
+      "activity": "Response from Gulf Coast Racing, L.L.P., et al. filed."
+    },
+    {
+      "caseId": "26-201",
+      "date": "2026-09-16",
+      "label": "Response from Texas, et al.",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-201/424535/20260916141255083_26-199%20and%2026-201_Brief%20in%20Opposition.pdf",
+      "pages": 8,
+      "activity": "Response from Texas, et al. filed."
+    },
+    {
+      "caseId": "26-201",
+      "date": "2026-09-16",
+      "label": "Amicus brief of Repole Stable, Inc.",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-201/424470/20260916113920046_26-199%20%2026-201%20%2026-332%20%2026-335%20Amicus%20Brief.pdf",
+      "pages": 28,
+      "activity": "Amicus brief of Repole Stable, Inc. filed."
+    },
+    {
+      "caseId": "26-201",
+      "date": "2026-09-30",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-201/426126/20260930162746435_26-201CertReply.pdf",
+      "pages": 4,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "26-304",
+      "date": "2026-09-08",
+      "label": "Petition for a writ of certiorari",
+      "type": "Petition",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-304/423324/20260908124848584_Jackson%20Petition.pdf",
+      "pages": 143,
+      "activity": "Petition for a writ of certiorari filed."
+    },
+    {
+      "caseId": "26-304",
+      "date": "2026-11-02",
+      "label": "Brief in opposition",
+      "type": "Brief",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-304/431502/20261102125312677_261101a%20BIO%20for%20efiling.pdf",
+      "pages": 47,
+      "activity": "Brief in opposition filed."
+    },
+    {
+      "caseId": "26-304",
+      "date": "2026-11-17",
+      "label": "Petitioner’s reply brief",
+      "type": "Reply",
+      "category": "Certiorari",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26-304/432958/20261117104144524_26-304_Jackson_Cert_Reply.pdf",
+      "pages": 15,
+      "activity": "Petitioner’s reply brief filed."
+    },
+    {
+      "caseId": "26A815",
+      "date": "2026-12-08",
+      "label": "Application for a stay of execution",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A815/434989/20261208153520994_Motion%20for%20Stay%20Execution.pdf",
+      "pages": 4
+    },
+    {
+      "caseId": "26A815",
+      "date": "2026-12-09",
+      "label": "Response to the application",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A815/435196/20261209155859365_26A815%20%20Crain%20-%20Response%20to%20Stay.pdf",
+      "pages": 7,
+      "activity": "Response to the application filed."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-10",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/437300/20261210160820059_Mullin_v_NTPSA_Stay_App.pdf",
+      "pages": 30
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-11",
+      "label": "Opposition to an administrative stay",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/437420/20261211153523308_2026.12.11%20NTPSA%20-%20SCOTUS%20-%20Opp%20to%20Admin%20Stay_final.pdf",
+      "pages": 17,
+      "activity": "Opposition to an administrative stay filed."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-18",
+      "label": "Response to the application",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/438061/20261218115728656_2026.12.18%20Mullin%20v.%20NTPSA%20Stay%20Opp_No.%2026A841_final.pdf",
+      "pages": 50,
+      "activity": "Response to the application filed."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-18",
+      "label": "Supplemental appendix to the response",
+      "type": "Appendix",
+      "category": "Appendices",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/438061/20261218115026480_2026.12.18%20Mullin%20v.%20NTPSA_No.%2026A841%20Supplemental%20Appendix_PDFA.pdf",
+      "pages": 59,
+      "activity": "Supplemental appendix to the response filed."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-18",
+      "label": "Amicus brief of Former Federal and State Judges",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/438080/20261218123946962_28A841%20Judges%20NTPSA%20SCOTUS%20Amicus%20Brief.pdf",
+      "pages": 32,
+      "activity": "Amicus brief of Former Federal and State Judges filed."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-18",
+      "label": "Amicus brief of Cyrus Sanai (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/438054/20261218113259258_NTPSA%20v.%20Mullin%20Filing.pdf",
+      "pages": 17,
+      "activity": "Amicus brief of Cyrus Sanai (submitted)."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-21",
+      "label": "Reply in support of the application",
+      "type": "Reply",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/438180/20261221094626272_Mullin_v_NTPSA_Stay_Reply.pdf",
+      "pages": 17,
+      "activity": "Reply in support of the application submitted."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-21",
+      "label": "Supplemental letter from the applicants",
+      "type": "Letter",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/438256/20261221150142518_26A841%20-%20Mullin%20v.%20National%20TPS%20Alliance-%20Supp.%20Letter.pdf",
+      "pages": 33,
+      "activity": "Supplemental letter from the applicants submitted."
+    },
+    {
+      "caseId": "26A841",
+      "date": "2026-12-21",
+      "label": "Amicus brief of Cyrus Sanai (submitted)",
+      "type": "Amicus brief",
+      "category": "Amicus",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A841/438300/20261221165209511_NTPSA%20%20POS%20Corrected.pdf",
+      "pages": 1,
+      "activity": "Amicus brief of Cyrus Sanai submitted."
+    },
+    {
+      "caseId": "26A808",
+      "date": "2026-11-30",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A808/434932/20261208135240971_3784_001.pdf",
+      "pages": 32
+    },
+    {
+      "caseId": "26A855",
+      "date": "2026-12-09",
+      "label": "Application for an injunction",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A855/435187/20261209155121234_Woodcock%20-%20Emergency%20Application%20for%20Writ%20of%20Injunction%20Pending%20Appeal.pdf",
+      "pages": 36
+    },
+    {
+      "caseId": "26A855",
+      "date": "2026-12-15",
+      "label": "Letter from the applicant",
+      "type": "Letter",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A855/437603/20261215092524440_Letter%20to%20Clerk%20re%20Response%20Date%2026A855.pdf",
+      "pages": 2,
+      "activity": "Letter from the applicant filed."
+    },
+    {
+      "caseId": "26A855",
+      "date": "2026-12-23",
+      "label": "Renewed application",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A855/438605/20261223141101848_Renewal%20Letter%20to%20Clerk26A855.pdf",
+      "pages": 1
+    },
+    {
+      "caseId": "26A855",
+      "date": "2026-12-23",
+      "label": "Supplemental brief and appendix for the applicant",
+      "type": "Brief",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A855/438609/20261223141609056_Supplemental%20Brief%20for%20Applicant%20and%20Supplemental%20Appendix%2026A855.pdf",
+      "pages": 9,
+      "activity": "The applicant submitted a supplemental brief and appendix."
+    },
+    {
+      "caseId": "26A857",
+      "date": "2026-11-21",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A857/437542/20261214144627210_26A857.pdf",
+      "pages": 23
+    },
+    {
+      "caseId": "26A859",
+      "date": "2026-12-04",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A859/437624/20261215104909898_26A859.pdf",
+      "pages": 87
+    },
+    {
+      "caseId": "26A861",
+      "date": "2026-12-01",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A861/437648/20261215132112553_26A861.pdf",
+      "pages": 43
+    },
+    {
+      "caseId": "26A886",
+      "date": "2026-12-17",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A886/437967/20261217153051445_26A-_Application.pdf",
+      "pages": 54
+    },
+    {
+      "caseId": "26A890",
+      "date": "2026-11-23",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A890/438277/20261221154329768_26A890.pdf",
+      "pages": 81
+    },
+    {
+      "caseId": "26A891",
+      "date": "2026-12-08",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A891/438290/20261221161135473_26A891.pdf",
+      "pages": 10
+    },
+    {
+      "caseId": "26A894",
+      "date": "2026-09-22",
+      "label": "Application for a certificate of appealability",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A894/438355/20261222114603776_26A894.pdf",
+      "pages": 7
+    },
+    {
+      "caseId": "26A919",
+      "date": "2026-12-20",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A919/438635/20261223152021908_26A919.pdf",
+      "pages": 19
+    },
+    {
+      "caseId": "26A895",
+      "date": "2026-12-10",
+      "label": "Application for a stay",
+      "type": "Application",
+      "category": "Merits",
+      "url": "https://www.supremecourt.gov/DocketPDF/26/26A895/438370/20261222121224845_26A895.pdf",
+      "pages": 63
+    }
+  ],
+  "unavailable": {
+    "26A841": [
+      {
+        "title": "Appendix to the stay application",
+        "category": "Lower courts",
+        "date": "2026-12-10",
+        "sourceUrl": "https://www.supremecourt.gov/DocketPDF/26/26A841/437300/20261210160849403_Mullin_v_NTPSA_appendix.pdf",
+        "reason": "Court link unavailable at the December 28 review."
+      }
+    ],
+    "26A873": [
+      {
+        "title": "Application for a writ of injunction",
+        "category": "Merits",
+        "date": "2026-12-09",
+        "sourceUrl": "https://www.supremecourt.gov/DocketPDF/26/26A873/437845/20261216163354810_26A873.pdf",
+        "reason": "Court link unavailable at the December 28 review."
+      }
+    ]
+  }
+}
