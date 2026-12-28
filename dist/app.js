@@ -402,8 +402,8 @@ function casesPage() {
     const issue = caseIssues[c.id]?.text;
     const day=c.decided || argDate(c) || c.granted;
     return `<article class="register-line">
-      <a class="case-register-row" href="#/case/${encodeURIComponent(c.id)}" aria-labelledby="case-${esc(c.id)}">
-        <${heading} id="case-${esc(c.id)}">${esc(c.name)}</${heading}>
+      <a class="case-register-row" href="#/case/${encodeURIComponent(c.id)}">
+        <${heading}>${esc(c.name)}</${heading}>
         ${issue?`<p>${esc(issue)}</p>`:''}
       </a>
       <div class="register-meta">
@@ -1466,7 +1466,7 @@ function peopleDirectory(type, entries, title) {
     const role = type === 'justices' ? justiceRole(e.name) : p?.role;
     const detail = type === 'justices' ? justiceTenure(e.name) : e.ids.length + (e.ids.length===1?' case':' cases');
     const url = '#/profile/'+type+'/'+encodeURIComponent(e.name);
-    return `<a class="directory-card" href="${esc(url)}" aria-label="${esc(e.name)}">${people ? personImage(e.name,'directory-portrait') : ''}<div><strong>${esc(e.name)}</strong>
+    return `<a class="directory-card" href="${esc(url)}">${people ? personImage(e.name,'directory-portrait') : ''}<div><strong>${esc(e.name)}</strong>
       ${role?`<span>${esc(role)}</span>`:''}<small>${esc(detail)}</small></div></a>`;
   }).join('');
   const search=`<div class="filterbar"><input id="entity-search" type="search" aria-label="Find ${esc(title)}" placeholder="Find ${esc(title.toLowerCase())}" value="${esc(state.entityQuery||'')}"></div>`;
@@ -1580,7 +1580,7 @@ function caseDocuments(c){if(editedCaseDocuments.has(c?.id))return editedCaseDoc
 
 // Photographs belong on biography pages; inline advocates always use drawn art.
 function inlinePortraitPath(person){return person?.illustrationPath||(person?.type==='advocate'?null:person?.portraitPath)}
-function portrait(name,cls){const p=speakerProfile(name),illustrated=cls!=='profile-portrait'&&p?.illustrationPath,path=cls==='profile-portrait'?p?.portraitPath:inlinePortraitPath(p);return path?`<figure class="${cls}${illustrated?' illustrated-portrait':p.type==='advocate'?' advocate-photo'+(p.portraitFraming==='lecture'?' lecture-photo':''):''}"><img src="${esc(path)}" alt="${esc(name)}" ${cls==='profile-portrait'?'':'loading="lazy"'}>${cls==='profile-portrait'?`${p.type==='justice'?justiceSignature(name):''}`:''}</figure>`:`<div class="${cls} portrait-initials" aria-hidden="true">${esc(name.split(' ').filter(x=>x.length>2).map(x=>x[0]).slice(0,2).join(''))}</div>`}
+function portrait(name,cls){const p=speakerProfile(name),illustrated=cls!=='profile-portrait'&&p?.illustrationPath,path=cls==='profile-portrait'?p?.portraitPath:inlinePortraitPath(p);return path?`<figure class="${cls}${illustrated?' illustrated-portrait':p.type==='advocate'?' advocate-photo'+(p.portraitFraming==='lecture'?' lecture-photo':''):''}"><img src="${esc(path)}" alt="${cls==='directory-portrait'?'':esc(name)}" ${cls==='profile-portrait'?'':'loading="lazy"'}>${cls==='profile-portrait'?`${p.type==='justice'?justiceSignature(name):''}`:''}</figure>`:`<div class="${cls} portrait-initials" aria-hidden="true">${esc(name.split(' ').filter(x=>x.length>2).map(x=>x[0]).slice(0,2).join(''))}</div>`}
 function justiceSignature(name) {
   const signature=justiceSignatures[name];
   return signature?.path?`<figcaption class="justice-signature"><img src="${esc(signature.path)}" alt="Signature of ${esc(name)}"></figcaption>`:'';
