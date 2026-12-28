@@ -6,7 +6,7 @@ import {updatePlaybackView} from './playback-view.js';
 import {searchDocument,showMatch,searchPages} from './reader-find.js';
 import {ListeningTrack, newerProgress, mappedPosition, sameRecording, checkpointMs} from './listening-track.js';
 import {sitting, exchangesFor, exchangeAt, turnTime, resolveSpeaker} from './argument-exchanges.js';
-import {homeContent,renderHome,renderFeature,publicHeader} from './homepage.js';
+import {homeContent,renderHome,publicHeader} from './homepage.js';
 import {applicationRelief,applicationEvents,applicationState,applicationOutcome,applicationActivity} from './emergency-docket.js';
 import {cueAt,cueForSource,matchingCue,bufferedSpans,isBuffering} from './recorded-audio.js';
 import {createContentPatch,applyContentPatch,validateContentPatch} from './content-patch.js';
@@ -251,7 +251,6 @@ function aboutPage() {
     <h3>Oral arguments</h3><p>Argument recordings and transcripts come from the Supreme Court of the United States. Speaker timing for selected arguments comes from ${external('https://www.oyez.org/','Oyez')}.</p></section></main>`;
 }
 
-const featuredPositions = {decisions:0,recordings:0};
 function homepageContent(){return homeContent({cases,term:currentTerm,issues:caseIssues,photo:courtPhoto,courtroom:collectionPhoto})}
 
 function registerCount(total,noun,scope,clearAction) {
@@ -1593,7 +1592,7 @@ function questionHTML(raw){if(!raw)return '<p class="qp-text">See the petition f
 
 
 
-function homePage(){return renderHome(homepageContent(),featuredPositions)}
+function homePage(){return renderHome(homepageContent())}
 function workspaceDock(){const entries=Object.entries(state.workspaces||{}).filter(([id,w])=>caseMap.has(id)&&w.tabs?.some(tab=>docs.has(tab)));return entries.length?`<nav class="workspace-dock" aria-label="Reading"><span class="workspace-dock-label">Reading</span>${entries.map(([id,w])=>`<div class="workspace-task ${state.route==='reader'&&state.workspaceId===id?'active':''}">${button(`<span>${esc(caseMap.get(id).name)}</span>`,'workspace',id,'workspace-resume',`aria-label="${state.route==='reader'&&state.workspaceId===id?'Minimize':'Resume'} ${esc(caseMap.get(id).name)}" title="${esc(caseMap.get(id).name+'\n'+w.tabs.map(t=>documentLabel(ds(t))).join('\n'))}"`)}${button(icon('close'),'workspace-close',id,'workspace-close',`aria-label="Close reader for ${esc(caseMap.get(id).name)}"`)}</div>`).join('')}</nav>`:''}
 function saveWorkspace(){if(!state.workspaceId)return;state.workspaces=state.workspaces||{};if(!state.tabs.length){delete state.workspaces[state.workspaceId];return}state.workspaces[state.workspaceId]=Object.fromEntries(workspaceFields.map(k=>[k,structuredClone(state[k]??(k==='tabs'||k==='refs'||k==='pdfDocs'?[]:null))]))}
 function switchWorkspace(id){if(state.workspaceId===id)return;saveWorkspace();const w=state.workspaces[id]||{tabs:[],active:null,split:null,refs:[],ref:null,side:false,tool:'info',docGroup:'All',pdfDocs:[],tabCases:{}};state.workspaceId=id;for(const k of workspaceFields)state[k]=structuredClone(w[k]??(k==='tabs'||k==='refs'||k==='pdfDocs'?[]:k==='tabCases'?{}:null));state.caseId=id}
@@ -2882,15 +2881,6 @@ document.addEventListener('keydown', event => {
   }
 });
 document.addEventListener('click', event => {
-  const control = event.target.closest('[data-action="feature-step"]');
-  if (control) {
-    const feature=control.closest('[data-feature]');
-    const kind=feature.dataset.feature;
-    const items=homepageContent()[kind], direction=Number(control.dataset.value);
-    featuredPositions[kind]=(featuredPositions[kind]+direction+items.length)%items.length;
-    feature.innerHTML=renderFeature(kind,items,featuredPositions[kind]);
-    feature.querySelector('[data-value="'+direction+'"]')?.focus({preventScroll:true});
-  }
   const action = event.target.closest('.library-actions button,.resume-menu button');
   if (action) action.closest('details').open = false;
 });

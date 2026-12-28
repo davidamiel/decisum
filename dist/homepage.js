@@ -64,26 +64,19 @@ export function homeContent({cases,term,issues,photo,courtroom}) {
  return {decisions,recordings,activity,agenda,photo,courtroom,asOf:term.asOf};
 }
 
-function photograph(image){
- return `<img src="${esc(image.path)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}">`;
+function photograph(image,hero=false){
+ return `<figure class="${hero?'hero-photo':'argument-photo'}"><img src="${esc(image.path)}" alt="${esc(image.alt)}" width="${image.width}" height="${image.height}" ${hero?'fetchpriority="high"':'loading="lazy"'} decoding="async"><figcaption>Carol M. Highsmith / Library of Congress</figcaption></figure>`;
 }
 
-export function renderFeature(kind,items,index=0){
+function renderFeature(kind,items){
  const opinion=kind==='decisions';
- const c=items[index];
+ const c=items[0];
  const doc=opinion && c.documents.find(d=>d.category==='Decision' && d.textPath);
- const label=opinion?'opinion':'oral argument';
- const heading=opinion?'h1':'h2';
  // Keep spaced citations such as 52 U. S. C. together in the opinion preview.
  const description=opinion?c.decision.holding.split(/(?<=[a-z]{2}\.)\s+(?=[A-Z][a-z])/).slice(0,2).join(' '):c.text;
- return `<div class="feature-meta">
-   <div class="dateline"><span>${opinion?'Opinion':'Oral argument'}</span>${stamp(opinion?c.decided:c.argued,true)}</div>
-   ${items.length>1?`<div class="issue-cycle">
-     <button data-action="feature-step" data-value="-1" aria-label="Previous ${label}">${icon('next')}</button>
-     <button data-action="feature-step" data-value="1" aria-label="Next ${label}">${icon('next')}</button></div>`:''}
- </div>
- <${heading}><a href="${href(c)}">${esc(c.name)}</a></${heading}>
- <p>${esc(description)}</p>
+ return `<div class="dateline">${stamp(opinion?c.decided:c.argued,true)}</div>
+ <h3><a href="${href(c)}">${esc(c.name)}</a></h3>
+ <p class="feature-description">${esc(description)}</p>
  ${opinion?`<a class="read-lead" href="#/reader/${encodeURIComponent(c.id)}?doc=${encodeURIComponent(doc.id)}">${icon('book')} Read the opinion</a>`
  :`<button data-value="${esc(c.id)}" data-action="listen">${icon('audio')} Listen to argument</button>`}`;
 }
@@ -103,7 +96,7 @@ function calendar(agenda){
  for(const c of agenda){
    const day=c.scheduledArgument;
    if(!days.has(day)){
-     if(days.size===2)break;
+     if(days.size===4)break;
      days.set(day,[]);
    }
    days.get(day).push(c);
@@ -114,20 +107,38 @@ function calendar(agenda){
  </div>`).join('')||'<p>No upcoming arguments are scheduled in the archive.</p>';
 }
 
-export function renderHome(data,positions={}){
+export function renderHome(data){
  const {activity,agenda}=data;
- const story=(kind,image)=>data[kind].length?`<article class="court-story">
-   ${photograph(image)}
-   <div data-feature="${kind}" aria-live="polite">${renderFeature(kind,data[kind],positions[kind])}</div>
- </article>`:'';
+ const story=(kind,image)=>{
+   const items=data[kind],opinion=kind==='decisions';
+   const label=opinion?'Recent opinions':'Recent oral arguments';
+   return `<section class="court-story court-story--${opinion?'opinion':'argument'}" aria-labelledby="home-${kind}">
+     <h2 class="home-section-title" id="home-${kind}">${label}</h2>
+     ${items.length?`<article class="main-feature">
+       <div data-feature="${kind}">${renderFeature(kind,items)}</div>${image?'\n       '+photograph(image):''}
+     </article>${items.length>1?`<ul class="more-cases" aria-label="More ${opinion?'recent opinions':'recent oral arguments'}">${items.slice(1,3).map(c=>`<li><a href="${href(c)}">${esc(c.name)}</a>${stamp(opinion?c.decided:c.argued)}</li>`).join('')}</ul>`:''}`:`<p class="home-empty">${opinion?'No opinions are available in the archive.':'No recordings are available for this term.'}</p>`}
+   </section>`;
+ };
  return `<main class="main edition" id="main-content" tabindex="-1">
-   ${story('decisions',data.photo)||'<h1>Supreme Court cases</h1>'}
-   ${story('recordings',data.courtroom)}
-   <aside class="edition-desk" aria-label="Court calendar and activity">
-     <section class="recent-filings"><h2>Latest activity</h2>
+   <section class="archive-hero" aria-labelledby="archive-heading">
+     <div class="hero-copy">
+       <h1 id="archive-heading">Explore the Supreme Court’s record.</h1>
+       <p>Read opinions and briefs, listen to oral arguments, and trace cases across terms in this independent archive.</p>
+       <div class="hero-actions"><button data-action="global-search" type="button">${icon('search')} Search the archive</button><a href="#/cases?view=all">Browse all cases ${icon('next')}</a></div>
+     </div>
+     ${photograph(data.photo,true)}
+   </section>
+   <div class="home-content">
+    <div class="home-features">
+      ${story('decisions')}
+      ${story('recordings',data.courtroom)}
+    </div>
+    <aside class="edition-desk" aria-label="Court calendar and activity">
+     <section class="recent-filings"><h2 class="home-section-title">Latest activity</h2>
        ${activity.length?`<ul>${activity.map(bulletin).join('')}</ul>`:'<p>No recent filings or decisions in the archive.</p>'}
      </section>
-     <section class="upcoming"><h2>Upcoming arguments</h2>${calendar(agenda)}</section>
-   </aside>
+     <section class="upcoming"><h2 class="home-section-title">Upcoming arguments</h2>${calendar(agenda)}<a class="schedule-link" href="#/cases">Browse the current term ${icon('next')}</a></section>
+    </aside>
+   </div>
  </main>`;
 }
