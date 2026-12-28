@@ -58,6 +58,22 @@ class CourtReview(TestCase):
         self.assertFalse(self.cases["26A841"].get("decided"))
         self.assertFalse(self.cases["26A855"].get("decided"))
 
+    def test_revised_opinion(self):
+        c = self.cases["25-459"]
+        doc = next(d for d in c["documents"] if d["sourceUrl"] == c["decision"]["sourceUrl"])
+        self.check_pdf(c, doc["sourceUrl"], 22)
+        sections = read("opinion-section-overrides")[c["id"]]
+        self.assertEqual([(d["sourcePageStart"], d["sourcePageEnd"]) for d in sections], [(1,3),(4,15),(16,22)])
+        self.assertEqual([d["id"] for d in sections[1:]], [op["documentId"] for op in c["decision"]["opinions"]])
+        pages = json.loads((DATA.parent / doc["textPath"]).read_bytes())["pages"]
+        self.assertIn("statute does not require", pages[1]["text"])
+        self.assertIn("JUSTICE GORSUCH delivered", pages[3]["text"])
+        self.assertIn("JUSTICE BARRETT, concurring", pages[15]["text"])
+        revised = deepcopy(self.plan)
+        next(r for r in revised["filings"] if r["url"] == doc["sourceUrl"])["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "Unexpected revision"):
+            update(DATA, revised)
+
     def test_sources(self):
         seen = set()
         orders = read("court-orders")

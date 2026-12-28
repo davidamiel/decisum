@@ -23,3 +23,26 @@ jobs:
       - run: npm run check
       - run: npm run check:release
       - run: node scripts/check_emergency_docket.mjs
+  court-review:
+    if: github.ref == 'refs/heads/decisum/release-december-2026' && startsWith(github.event.head_commit.message, 'Verify and bundle approved Court sources')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pypdf==6.21.4 pdfplumber==0.11.9
+      - name: Validate new Court recordings
+        continue-on-error: true
+        run: python scripts/refresh_court.py --check-media --cache "$RUNNER_TEMP/court-media" --report "$RUNNER_TEMP/media.json"
+      - name: Verify approved Court PDFs and reader pages
+        id: ingest
+        run: python scripts/check_primary_import.py
+      - name: Stage verified documents on release branch only
+        if: steps.ingest.outputs.updated == 'yes'
+        run: |
+          git add dist/data
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Bundle verified primary Court PDFs, source hashes and page text"
+          git push origin HEAD:refs/heads/decisum/release-december-2026

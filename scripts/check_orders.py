@@ -62,14 +62,14 @@ def check_statuses():
 
 
 def check_inventory():
-    orders = json.loads((DATA / "court-orders.json").read_text())
+    orders = json.loads((DATA / "court-orders.json").read_bytes())
     documents = orders["documents"]
     assert len({document["sourceUrl"] for document in documents}) == len(documents)
     for document in documents:
         raw = (ROOT / "dist" / document["pdfPath"]).read_bytes()
         assert raw.startswith(b"%PDF-")
         assert hashlib.sha256(raw).hexdigest() == document["sourceSha256"]
-        pages = json.loads((ROOT / "dist" / document["textPath"]).read_text())["pages"]
+        pages = json.loads((ROOT / "dist" / document["textPath"]).read_bytes())["pages"]
         assert len(pages) == document["pageCount"]
         assert any(page["text"].strip() for page in pages)
     for source in orders["sources"]:
@@ -84,7 +84,7 @@ def check_inventory():
 
 
 def check_current_cases():
-    current = json.loads((DATA / "current-term.json").read_text())
+    current = json.loads((DATA / "current-term.json").read_bytes())
     cases = {case["id"]: case for case in current["cases"]}
     assert len(cases) == len(current["cases"])
     assert cases["26A661"]["result"] == APPLICATION_DENIED
