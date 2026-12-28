@@ -9,15 +9,44 @@ const prepared=read('data/prepared-documents.json');
 const structures=read('data/reader-structure.json'),layouts=read('data/reading-layout.json');
 const highlightProblems=[];
 const hostedPath=new URL('data/recorded-assets.json',root),hosted=fs.existsSync(hostedPath)?read('data/recorded-assets.json'):{};
+function isFolioLine(line){
+ const label=line.trim().replace(/^\(/,'').replace(/\)$/,'').trim();
+ return /^(?:\d{1,4}|[ivxlcdm]+)$/.test(label);
+}
+function sourceFolios(pages){
+ const folios=new Set();
+ for(const [page,p] of pages.entries()){
+  const lines=[...p.text.matchAll(/[^\n]+/g)].filter(m=>m[0].trim());
+  for(const line of [lines[0],lines.at(-1)].filter(Boolean)){
+   if(isFolioLine(line[0])){
+    for(let i=0;i<line[0].length;i++)folios.add(page+'|'+(line.index+i));
+   }
+  }
+ }
+ return folios;
+}
 for(const [id,doc] of Object.entries(prepared)){
  const source=read(doc.sourceTextPath||'data/'+(doc.sourceDocumentId?'docs/'+doc.sourceDocumentId:'current-docs/'+id)+'.json');
  const body=read(doc.textPath);assert.equal(body.version,doc.version);assert(!doc.paragraphs,'startup inventory contains metadata only');
  const blocks=preparedReading(body,{pages:source.pages,structure:structures[doc.sourceDocumentId]||structures[id]||{},layout:layouts[doc.sourceDocumentId]||layouts[id]||{},brief:/^(?:Brief|Reply)\b/i.test(doc.title)});
- const byParagraph=new Map();for(const block of blocks)for(const p of block.paragraphs){if(!byParagraph.has(p))byParagraph.set(p,[]);byParagraph.get(p).push(block)}
+ const byParagraph=new Map();
+ for(const block of blocks)for(const p of block.paragraphs){
+  if(!byParagraph.has(p)){
+   byParagraph.set(p,[]);
+  }
+  byParagraph.get(p).push(block);
+ }
  const rendered=new Set(blocks.flatMap(b=>b.segments.flatMap(s=>Array.from({length:s.text.length},(_,i)=>/\S/.test(s.text[i])?[s.page,s.map[i],s.text[i]].join('|'):null).filter(Boolean))));
- const folios=new Set();source.pages.forEach((p,page)=>{const lines=[...p.text.matchAll(/[^\n]+/g)].filter(m=>m[0].trim());for(const line of [lines[0],lines.at(-1)].filter(Boolean))if(/^\s*\(?\s*(?:\d{1,4}|[ivxlcdm]+)\s*\)?\s*$/.test(line[0]))for(let i=0;i<line[0].length;i++)folios.add(page+'|'+(line.index+i))});
+ const folios=sourceFolios(source.pages);
  for(const p of body.paragraphs)for(const s of p.segments)for(let i=0;i<s.text.length;i++)if(/\S/.test(s.text[i]))assert(rendered.has([s.page,s.map[i],s.text[i]].join('|'))||folios.has(s.page+'|'+s.map[i]),'Source character lost from reader: '+id);
- for(const block of blocks){assert(block.text.trim());assert(block.kind==='heading'||!/^[ivxlcdm]+$/.test(block.text),'Printed folio leaked into reader body: '+id);if(block.kind==='heading')assert(block.text.length<=520,'Body prose styled as a heading: '+id);for(const s of block.segments)assert.equal(s.text.length,s.map.length)}
+ for(const block of blocks){
+  assert(block.text.trim());
+  assert(block.kind==='heading'||!/^[ivxlcdm]+$/.test(block.text),'Printed folio leaked into reader body: '+id);
+  if(block.kind==='heading'){
+   assert(block.text.length<=520,'Body prose styled as a heading: '+id);
+  }
+  for(const s of block.segments)assert.equal(s.text.length,s.map.length);
+ }
  if(id==='25-183-b59018ca228c'){
   const section=blocks.filter(b=>b.segments.some(s=>s.page===13));assert.deepEqual(section.map(b=>b.kind),['heading','paragraph','quote','paragraph','quote']);assert.equal(section[0].text,'PROVISIONS INVOLVED');assert(section.at(-1).text.includes('the common Defence and general Welfare'));
   const outline=preparedOutline(blocks);assert(!outline.some(h=>h.text.startsWith('I. Title IX’s text and structure')),'Summary prose leaked into Contents');

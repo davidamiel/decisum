@@ -12,7 +12,7 @@ for(const c of term.cases.filter(c=>c.audio?.url)){
  assert(session.turns.length>1,c.id);
  const duration=session.alignmentQuality?.duration??Math.max(...session.turns.map(t=>t.end));assert(Number.isFinite(duration)&&duration>0,c.id);
  let previous=-1;
- for(const [index,turn] of session.turns.entries()){
+ for(const turn of session.turns){
   // Older imports keep untimed cross-talk/codas as zero-length source records.
   // Newly source-version-bound alignments must time every displayed turn.
   if(!session.sourceSha256&&turn.start===turn.end)continue;
