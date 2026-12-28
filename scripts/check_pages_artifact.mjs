@@ -8,7 +8,7 @@ const manifestURL = path.join(root, 'deployment-manifest.json');
 if (fs.lstatSync(root).isSymbolicLink()) throw new Error('Build output must not be a symbolic link.');
 if (fs.existsSync(manifestURL) && fs.lstatSync(manifestURL).isSymbolicLink())
   throw new Error('Deployment manifest must not be a symbolic link.');
-const releaseAssets=['index.html','app.js','reader-authorities.js','homepage.js','bootstrap.js','decisum.css','front-page.css','reading.css','collection.css','audio-player.css','docket.css','brand/decisum.svg','brand/fan.svg','brand/favicon.ico','brand/icon-maskable-512.png','fonts/spectral-regular.woff2','data/content-base-version.json','data/current-term.json.gz','data/court-orders.json','data/reader-assets/arguments.json.gz','vendor/firebase-client.js'];
+const releaseAssets=['index.html','app.js','reader-authorities.js','homepage.js','bootstrap.js','decisum.css','front-page.css','reading.css','collection.css','audio-player.css','docket.css','brand/decisum.svg','brand/fan.svg','brand/favicon.ico','brand/icon-maskable-512.png','fonts/spectral-regular.woff2','data/content-base-version.json','data/current-term.json.gz','data/court-orders.json','data/prepared-documents.json','data/recorded-assets.json','data/reader-assets/arguments.json.gz','vendor/firebase-client.js'];
 const files = [];
 const problems = [];
 function walk(directory) {

@@ -10,7 +10,7 @@ node scripts/check_docket.mjs
 node scripts/check_docket_browser.cjs
 ```
 
-The browser check expects Playwright on the Node module search path and a local Chrome installation. Set `CHROME_CHANNEL` to another installed Chromium channel if needed. Set `NINEFOLD_BUILD_DIR` to check a packaged site. The optional `DOCKET_EVIDENCE` points to a directory outside the artifact for screenshots. The browser test intercepts every request and supplies local files beneath the /ninefold/ prefix. With unpackaged source only, it supplies empty layout and argument indexes if they have not yet been generated. It never signs in to a production account, transmits credentials or sends mail.
+The browser check expects Playwright on the Node module search path and a local Chrome installation. Set `CHROME_CHANNEL` to another installed Chromium channel if needed. Set `NINEFOLD_BUILD_DIR` to check a packaged site. The optional `DOCKET_EVIDENCE` points to a directory outside the artifact for screenshots. The browser test intercepts every request and supplies local files beneath the /decisum/ prefix. With unpackaged source only, it supplies empty layout and argument indexes if they have not yet been generated. It never signs in to a production account, transmits credentials or sends mail.
 
 ## Routes and storage
 

@@ -19,7 +19,7 @@ const evidence=process.env.EVIDENCE && path.resolve(process.env.EVIDENCE);
 if(evidence)fs.mkdirSync(evidence,{recursive:true});
 assert(fs.existsSync(path.join(root,'index.html')),'Build or set NINEFOLD_BUILD_DIR first');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.gz':'application/gzip','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.pdf':'application/pdf'};
-const mount='/ninefold/';
+const mount='/decisum/';
 // Only files enumerated under the canonical build directory can be served.
 // Keep their filesystem paths inside closures created before any HTTP input.
 function fileResponder(file,size){
@@ -84,7 +84,7 @@ const server=http.createServer((req,res)=>{
   }catch{res.writeHead(400);res.end();}
 });
 await new Promise((resolve,reject)=>{server.on('error',reject);server.listen(0,'127.0.0.1',resolve);});
-const base=`http://127.0.0.1:${server.address().port}/ninefold/`;
+const base=`http://127.0.0.1:${server.address().port}/decisum/`;
 // Use raw HTTP requests for traversal probes, avoiding URL normalization by fetch.
 function probe(requestPath,method='GET',headers={}){
   return new Promise((resolve,reject)=>{

@@ -29,7 +29,7 @@ Layout checks covered 320, 390, 760, 761, 768, 844 landscape, 950, 951, 1120 and
 Use a local build with generated startup and reader assets. Serve it at the URL supplied to the test. Install Playwright and Chromium or set `BROWSER_CHANNEL=chrome` for installed Chrome.
 
 ```sh
-node scripts/check_reader_browser.cjs http://127.0.0.1:4327/ninefold/
+node scripts/check_reader_browser.cjs http://127.0.0.1:4327/decisum/
 ```
 
 The exported function accepts a Playwright page, build URL and optional screenshot callback. See [listening verification](listener.md) for the separate media and account checks.

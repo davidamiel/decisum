@@ -1,6 +1,6 @@
 /* Run against a local build. No remote account writes. */
 const assert=require('node:assert/strict');
-const base='http://127.0.0.1:4327/ninefold/';
+const base='http://127.0.0.1:4327/decisum/';
 async function checkReader(page,url=base,capture=async()=>{}){
  const errors=[];
  page.on('pageerror',err=>errors.push(err.message));

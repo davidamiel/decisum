@@ -8,7 +8,7 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const fixture=read('scripts/fixtures/docket-firebase.js')+'\n'+
   read('src/firebase/client.js').replace(/^import .*$/gm,'')+'\n'+read('scripts/fixtures/docket-auth.js');
 const output=process.env.DOCKET_EVIDENCE;
-const origin='http://127.0.0.1:3199/ninefold/';
+const origin='http://127.0.0.1:3199/decisum/';
 const run=async()=>{
   const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',headless:true});
   const context=await browser.newContext({viewport:{width:1120,height:820}});
@@ -21,7 +21,7 @@ const run=async()=>{
   const serve=route=>{
     const url=route.request().url();
     if(!url.startsWith(origin))return route.abort();
-    const file=decodeURIComponent(new URL(url).pathname.slice('/ninefold/'.length))||'index.html';
+    const file=decodeURIComponent(new URL(url).pathname.slice('/decisum/'.length))||'index.html';
     if(file==='vendor/firebase-client.js')return route.fulfill({body:fixture,contentType:'text/javascript'});
     const dest=path.resolve(dist,file);
     if(!dest.startsWith(dist+path.sep))return route.abort();

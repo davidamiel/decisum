@@ -39,6 +39,10 @@ node scripts/check_listener.mjs
 
 ## Integration and recovery
 
+### Repository and Pages address migration
+
+The renamed repository is `davidamiel/decisum`, and the Pages project address is `https://davidamiel.github.io/decisum/`. GitHub repository redirects preserve the old repository links, but the prior project website path does not automatically redirect. Update saved website bookmarks (keeping any URL fragment after the new path) and remove/reinstall any home-screen shortcut registered under the old URL. Firebase project identifiers and existing origin-scoped storage keys are unchanged; the browser origin remains `https://davidamiel.github.io`.
+
 Merge with a merge commit after the checked tree matches the PR and main still matches the baseline. Dispatch pages.yml on main. Match the deployed commit, content version and asset hashes, then verify the public site from a clean browser and an older session. The baseline was [62b4803](https://github.com/davidamiel/ninefold/commit/62b480394d0b4084e17db03d29875cd2b57f2b53), [Pages run 47998007445](https://github.com/davidamiel/ninefold/actions/runs/47998007445), content version `295f3f8a1b66a3a4d143e453969d117278156430cef8897c9a07d8abcd096aaf`.
 
 For rollback, branch from current main, use `git revert -m 1 <release-merge-sha>`, resolve any subsequent overlapping changes deliberately, repeat build and checks, merge that PR and dispatch pages.yml on the verified main. Confirm the reverted commit and the live reader, account entry and audio again. No history reset or database reversal is needed.

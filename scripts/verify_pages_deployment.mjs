@@ -4,7 +4,9 @@ import {get as httpsGet} from 'node:https';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 
-const base = new URL(process.env.PAGES_BASE_URL || 'https://davidamiel.github.io/ninefold/');
+const base = new URL(process.env.PAGES_BASE_URL || 'https://davidamiel.github.io/decisum/');
+// GitHub Pages may return a project URL without a trailing slash.
+if (!base.pathname.endsWith('/')) base.pathname += '/';
 const expectedCommit = process.env.GITHUB_SHA;
 assert.match(expectedCommit || '', /^[a-f0-9]{40}$/);
 const attempts = [];
