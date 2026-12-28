@@ -24,7 +24,7 @@ jobs:
       - run: npm run check:release
       - run: node scripts/check_emergency_docket.mjs
   court-review:
-    if: github.ref == 'refs/heads/decisum/release-december-2026' && startsWith(github.event.head_commit.message, 'Verify and bundle approved Court sources')
+    if: github.ref == 'refs/heads/decisum/release-december-2026' && startsWith(github.event.head_commit.message, 'Import reviewed December docket filings')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -39,10 +39,10 @@ jobs:
         run: python scripts/refresh_court.py --check-media --cache "$RUNNER_TEMP/court-media" --report "$RUNNER_TEMP/media.json"
       - name: Verify approved Court PDFs and reader pages
         id: ingest
-        run: python scripts/check_primary_import.py
+        run: python scripts/check_primary_import.py --filings
       - name: Stage verified documents on release branch only
         if: steps.ingest.outputs.updated == 'yes'
         run: |
           git add dist/data
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Bundle verified primary Court PDFs, source hashes and page text"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Bundle verified December filings with source hashes and reader text"
           git push origin HEAD:refs/heads/decisum/release-december-2026
