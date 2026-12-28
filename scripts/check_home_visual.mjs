@@ -19,28 +19,97 @@ const evidence=process.env.EVIDENCE && path.resolve(process.env.EVIDENCE);
 if(evidence)fs.mkdirSync(evidence,{recursive:true});
 assert(fs.existsSync(path.join(root,'index.html')),'Build or set NINEFOLD_BUILD_DIR first');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.gz':'application/gzip','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.mp3':'audio/mpeg','.pdf':'application/pdf'};
-const server=http.createServer((req,res)=>{
-  try{
-    const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
-    if(!pathname.startsWith('/ninefold/')){res.writeHead(404);res.end();return;}
-    const file=path.resolve(root,pathname.slice('/ninefold/'.length)||'index.html');
-    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
-    const size=fs.statSync(file).size;
-    const headers={'Content-Type':mime[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-store'};
+const mount='/ninefold/';
+// Only files enumerated under the canonical build directory can be served.
+// Keep their filesystem paths inside closures created before any HTTP input.
+function fileResponder(file,size){
+  const headers={'Content-Type':mime[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'no-store'};
+  return (req,res)=>{
+    if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'});res.end();return;}
+    const stream=(options)=>{
+      if(req.method==='HEAD'){res.end();return;}
+      fs.createReadStream(file,options).on('error',()=>res.destroy()).pipe(res);
+    };
     const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
     if(range){
       const start=+range[1],end=range[2]?Math.min(+range[2],size-1):size-1;
-      if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+size});res.end();return;}
+      if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end){res.writeHead(416,{'Content-Range':'bytes */'+size});res.end();return;}
       res.writeHead(206,{...headers,'Content-Length':end-start+1,'Content-Range':`bytes ${start}-${end}/${size}`});
-      if(req.method==='HEAD')res.end();else fs.createReadStream(file,{start,end}).pipe(res);
+      stream({start,end});
     }else{
       res.writeHead(200,{...headers,'Content-Length':size});
-      if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);
+      stream();
     }
-  }catch(error){res.writeHead(500);res.end(String(error));}
+  };
+}
+function buildRouteIndex(buildRoot){
+  const canonicalRoot=fs.realpathSync(buildRoot);
+  const routes=new Map();
+  function walk(directory,segments){
+    for(const entry of fs.readdirSync(directory,{withFileTypes:true})){
+      // Do not follow symbolic links or junctions, including ones aimed inside the tree.
+      if(entry.isSymbolicLink()||(!entry.isDirectory()&&!entry.isFile()))continue;
+      const file=fs.realpathSync(path.join(directory,entry.name));
+      const relative=path.relative(canonicalRoot,file);
+      if(!relative||path.isAbsolute(relative)||relative==='..'||relative.startsWith('..'+path.sep))continue;
+      const parts=[...segments,entry.name];
+      if(entry.isDirectory())walk(file,parts);
+      else routes.set(mount+parts.join('/'),fileResponder(file,fs.statSync(file).size));
+    }
+  }
+  walk(canonicalRoot,[]);
+  assert(routes.has(mount+'index.html'),'Packaged index.html must be a regular file');
+  routes.set(mount,routes.get(mount+'index.html'));
+  return routes;
+}
+function requestRoute(rawUrl){
+  // Read the original origin-form path, not a URL parser that normalizes dot segments.
+  const rawPath=(rawUrl||'').split('?',1)[0];
+  if(!rawPath.startsWith(mount))return null;
+  if(rawPath===mount)return mount;
+  const decoded=[];
+  for(const segment of rawPath.slice(mount.length).split('/')){
+    const part=decodeURIComponent(segment);
+    if(!part||part==='.'||part==='..'||part.includes('/')||part.includes('\\')||Array.from(part).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))return null;
+    decoded.push(part);
+  }
+  return mount+decoded.join('/');
+}
+const routes=buildRouteIndex(root);
+const server=http.createServer((req,res)=>{
+  try{
+    // The untrusted path is used as a lookup key only, never as an I/O argument.
+    const route=routes.get(requestRoute(req.url));
+    if(route)route(req,res);else{res.writeHead(404);res.end();}
+  }catch{res.writeHead(400);res.end();}
 });
 await new Promise((resolve,reject)=>{server.on('error',reject);server.listen(0,'127.0.0.1',resolve);});
 const base=`http://127.0.0.1:${server.address().port}/ninefold/`;
+// Use raw HTTP requests for traversal probes, avoiding URL normalization by fetch.
+function probe(requestPath,method='GET',headers={}){
+  return new Promise((resolve,reject)=>{
+    const req=http.request({host:'127.0.0.1',port:server.address().port,path:requestPath,method,headers},res=>{
+      let bytes=0;
+      res.on('data',chunk=>{bytes+=chunk.length;});
+      res.on('error',reject);
+      res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,bytes}));
+    });
+    req.on('error',reject);req.end();
+  });
+}
+try{
+  assert.equal((await probe(mount)).status,200);
+  const head=await probe(mount+'index.html?v=probe','HEAD');
+  assert.equal(head.status,200);assert.equal(head.bytes,0);
+  const range=await probe(mount+'index.html','GET',{Range:'bytes=0-3'});
+  assert.equal(range.status,206);assert.equal(range.bytes,4);
+  for(const requestPath of ['/index.html',mount+'../index.html',mount+'%2e%2e/index.html',mount+'x/../index.html',mount+'%2e%2e%2findex.html',mount+'%2e%2e%5cindex.html',mount+'index.html%00',mount+'%ZZ',mount+'%2findex.html',mount+'/index.html',mount+'not-in-build']){
+    const rejected=await probe(requestPath);
+    assert([400,404].includes(rejected.status),`Rejected path returned ${rejected.status}: ${requestPath}`);
+    assert.equal(rejected.bytes,0,'Rejected paths must not return filesystem content');
+  }
+  console.log('Loopback file allowlist, traversal rejection, HEAD and range checks passed.');
+}catch(error){server.close();throw error;}
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'decisum-visual-'));
 const chromium=process.env.CHROME_PATH || (process.platform==='win32'?(process.env.ProgramFiles||'C:\\Program Files')+'\\Google\\Chrome\\Application\\chrome.exe':'chromium');
 // The Windows managed execution host requires no-sandbox for isolated local test profiles.
@@ -115,12 +184,13 @@ async function measure(route,width,theme){
     const center=s=>{const r=box(s);return r?+(r.left+r.width/2-innerWidth/2).toFixed(2):null};
     const header=box('header.press'),main=box('#main-content');
     const images=Array.from(document.querySelectorAll('#main-content img')).filter(i=>/\\.(jpg|jpeg|png|webp)(\\?|$)/i.test(i.getAttribute('src')||'')).map(i=>{const r=i.getBoundingClientRect();return {path:i.getAttribute('src'),naturalWidth:i.naturalWidth,width:r.width,height:r.height,top:r.top,bottom:r.bottom,alt:i.getAttribute('alt')}}).filter(i=>i.width&&i.height);
-    const nav=box('.press-nav');
-    const textBottom=e=>{const tree=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,ys=[];while(n=tree.nextNode())if(n.textContent.trim()&&n.parentElement.getClientRects().length&&getComputedStyle(n.parentElement).visibility==='visible'){const range=new Range();range.selectNodeContents(n);for(const r of range.getClientRects())if(r.width&&r.height)ys.push(r.bottom)}return ys.length?Math.max(...ys):null};
-    const baselines=Array.from(document.querySelectorAll('.press-nav>div>a,.press-nav>div>button,.press-nav>div>details>summary')).filter(e=>e.getClientRects().length).map(e=>({label:e.textContent.trim(),bottom:textBottom(e)})).filter(e=>e.bottom!==null);
-    const upper=Array.from(document.querySelectorAll('.press-top .press-edition,.press-top .press-start>details>summary,.press-top .press-end>button,.press-top .press-end>details>summary')).filter(e=>e.getClientRects().length).map(e=>({label:e.textContent.trim(),bottom:textBottom(e)})).filter(e=>e.bottom!==null);
+    const nav=box('.press-nav'),rosette=box('.press-nav img');
+    const textExtent=e=>{const tree=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,tops=[],bottoms=[];while(n=tree.nextNode()){const parent=n.parentElement;if(!n.textContent.trim()||!parent||parent.closest('.sr-only,.visually-hidden,[aria-hidden="true"],svg')||!parent.getClientRects().length||getComputedStyle(parent).visibility!=='visible')continue;const range=new Range();range.selectNodeContents(n);for(const r of range.getClientRects())if(r.width>1&&r.height>1){tops.push(r.top);bottoms.push(r.bottom)}}if(!tops.length)return null;const top=Math.min(...tops),bottom=Math.max(...bottoms);return {top,bottom,center:(top+bottom)/2}};
+    const visibleText=selector=>Array.from(document.querySelectorAll(selector)).filter(e=>e.getClientRects().length).map(e=>({label:e.textContent.trim(),...textExtent(e)})).filter(e=>e.bottom!==undefined);
+    const baselines=visibleText('.press-nav>div>a,.press-nav>div>button,.press-nav>div>details>summary');
+    const upper=visibleText('.press-top .press-edition,.press-top .press-start>details>summary,.press-top .press-end>button,.press-top .press-end>details>summary');
     const heroImage=document.querySelector('.hero-photo img');
-    return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,word:center('.press-name img'),ornament:center('.press-nav img'),edge:main&&header?main.left-header.left:null,header,main,nav,upperRule:box('.press-top')?.bottom,baselines,upper,images,h1:document.querySelectorAll('#main-content h1').length,hero:box('.archive-hero'),heroImage:heroImage?{naturalWidth:heroImage.naturalWidth,alt:heroImage.alt,bounds:box('.hero-photo img')}:null,heroTitle:box('.hero-copy h1'),heroAction:box('.hero-actions [data-action="global-search"]')};
+    return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,word:center('.press-name img'),ornament:center('.press-nav img'),edge:main&&header?main.left-header.left:null,header,main,nav,rosette,upperRule:box('.press-top')?.bottom,baselines,upper,images,h1:document.querySelectorAll('#main-content h1').length,hero:box('.archive-hero'),heroImage:heroImage?{naturalWidth:heroImage.naturalWidth,alt:heroImage.alt,bounds:box('.hero-photo img')}:null,heroTitle:box('.hero-copy h1'),heroAction:box('.hero-actions [data-action="global-search"]')};
   })()`);
   const diagnostic={route,width,theme,...m};measurements.push(diagnostic);
   assert.equal(m.viewport,width,`${route} ${width}px effective viewport`);
@@ -129,8 +199,16 @@ async function measure(route,width,theme){
   if(m.ornament!==null)assert(Math.abs(m.ornament)<=1,`${route} ${width}px rosette center offset ${m.ornament}`);
   if(m.edge!==null)assert(Math.abs(m.edge)<=1,`${route} ${width}px main/header edge drift ${m.edge}`);
   const spread=labels=>labels.length>1?Math.max(...labels.map(l=>l.bottom))-Math.min(...labels.map(l=>l.bottom)):0;
-  assert(spread(m.baselines)<=2.5,`${route} ${width}px nav labels have mismatched optical baselines: ${JSON.stringify(m.baselines)}`);
-  if(m.nav&&m.baselines.length){const distance=m.nav.bottom-Math.max(...m.baselines.map(l=>l.bottom));assert(distance>=0&&distance<=16,`${route} ${width}px nav labels not anchored near rule: ${distance}`);}
+  if(m.nav&&m.baselines.length){
+    const verticalCenter=box=>(box.top+box.bottom)/2;
+    const stripCenter=verticalCenter(m.nav);
+    const rosetteCenter=m.rosette?verticalCenter(m.rosette):stripCenter;
+    assert(Math.abs(rosetteCenter-stripCenter)<=1,`${route} ${width}px rosette not vertically centered in strip`);
+    for(const label of m.baselines){
+      assert(Math.abs(label.center-stripCenter)<=3,`${route} ${width}px ${label.label} not vertically centered in strip: ${label.center-stripCenter}`);
+      assert(Math.abs(label.center-rosetteCenter)<=3,`${route} ${width}px ${label.label} not vertically centered with rosette: ${label.center-rosetteCenter}`);
+    }
+  }
   if(width>=1120&&m.upper.length){const distance=m.upperRule-Math.max(...m.upper.map(l=>l.bottom));assert(spread(m.upper)<=3.5,`${route} ${width}px masthead utilities have mismatched baselines: ${JSON.stringify(m.upper)}`);assert(distance>=0&&distance<=18,`${route} ${width}px utilities not anchored near rule: ${distance}`);}
   if(route==='home'){
     assert.equal(m.h1,1,'Home should have exactly one main heading');
