@@ -6,7 +6,10 @@ Discovery only proposes sources. A dated plan records the reviewed changes.
 import argparse
 from collections import Counter
 from datetime import date, datetime, timezone
-from hashlib import sha1, sha256
+from contextlib import contextmanager
+from functools import cache
+from hashlib import sha256
+from http.client import HTTPSConnection, HTTPException
 from html.parser import HTMLParser
 import json
 import os
@@ -16,7 +19,6 @@ import tempfile
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit, unquote
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from application_status import final_state
 
@@ -24,6 +26,8 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "dist" / "data"
 CACHE = HERE / "cache" / "court"
 DEFAULT = HERE / "court_updates" / "2026-12-28.json"
+ORIGINALS = HERE / "cache" / "originals"
+JSON_EXT = ".json"
 MAX_BYTES = 80 * 1024 * 1024
 COURT = "https://www.supremecourt.gov"
 COMPACT = {"current-term", "case-milestones", "current-text-index", "pdf-paths", "opinion-section-overrides"}
@@ -35,75 +39,124 @@ def encoded(value, compact=False):
 
 
 def put(path, body):
+    """Only accept literal paths without a redirected file or parent."""
+    if path.absolute() != path.resolve() or path.is_symlink():
+        raise ValueError("Unsafe output path")
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
         f.write(body)
-    os.replace(f.name, path)
+    try:
+        os.replace(f.name, path)
+    finally:
+        Path(f.name).unlink(missing_ok=True)
 
 
 def checked(url):
     bits = urlsplit(url)
-    if bits.scheme != "https" or bits.netloc != "www.supremecourt.gov" or not bits.path.startswith("/"):
-        raise ValueError("Not a Court URL: " + url)
+    if bits.scheme != "https" or bits.netloc != "www.supremecourt.gov":
+        raise ValueError("Not a Court URL")
+    if not bits.path.startswith("/") or bits.path.startswith("//") or re.search(r"[\x00-\x20\\]", url):
+        raise ValueError("Invalid Court request target")
     return url
 
 
+@cache
+def published_ids():
+    # Retain identifiers that people already have in saved links and notes.
+    suffixes = {}
+    orders = json.loads((DATA / "court-orders.json").read_bytes())
+    for record in orders["documents"]:
+        suffixes[(record["sourceUrl"], 16)] = record["id"].removeprefix("court-order-")
+    for name in ("catalog", "current-term"):
+        for case in json.loads((DATA / (name + JSON_EXT)).read_bytes())["cases"]:
+            for record in case["documents"]:
+                suffix = record["id"].rsplit("-", 1)[-1]
+                if re.fullmatch(r"[0-9a-f]{12}", suffix):
+                    suffixes[(record.get("sourceUrl"), 12)] = suffix
+    return suffixes
+
+
 def source_id(url, length=12):
-    # Historical URL-based identifiers. Integrity checks use SHA-256 separately.
-    return sha1(checked(url).encode()).hexdigest()[:length]
+    return published_ids().get((checked(url), length), sha256(url.encode()).hexdigest()[:length])
 
 
-class CourtRedirects(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return super().redirect_request(req, fp, code, msg, headers, checked(newurl))
+class CourtOrigin:
+    """Use a fixed HTTPS authority. A reviewed URL supplies only an origin-form path."""
+
+    @contextmanager
+    def open(self, url, headers, timeout):
+        parts = urlsplit(checked(url))
+        target = parts.path + ("?" + parts.query if parts.query else "")
+        connection = HTTPSConnection("www.supremecourt.gov", timeout=timeout)
+        try:
+            connection.request("GET", target, headers=headers)
+            with connection.getresponse() as reply:
+                if reply.status != 200:
+                    # Refuse redirects. An unexpected source move needs review.
+                    raise HTTPError(url, reply.status, reply.reason, reply.headers, None)
+                yield reply
+        finally:
+            connection.close()
+
+
+def request_headers(key, old):
+    headers = {"User-Agent": "Decisum/1.0 (public Court materials, incremental manual update)"}
+    if key.exists() and sha256(key.read_bytes()).hexdigest() == old.get("sha256"):
+        for field, header in (("etag", "If-None-Match"), ("modified", "If-Modified-Since")):
+            if old.get(field):
+                headers[header] = old[field]
+    return headers
+
+
+def retry_http(err, attempt, limit):
+    if err.code not in (408, 429, 500, 502, 503, 504) or attempt >= limit:
+        raise err
+    wait = err.headers.get("Retry-After")
+    if wait and (not wait.isdigit() or int(wait) > 90):
+        raise err
+    time.sleep(max(2 ** (attempt + 1), int(wait or 0)))
 
 
 class Fetch:
     def __init__(self, cache, delay=1.25, retries=2):
         self.cache, self.delay, self.retries = cache, max(1.0, delay), retries
-        self.opener = build_opener(CourtRedirects())
+        self.opener = CourtOrigin()
         self.last = 0
+
+    def download(self, url, headers, key, check):
+        with self.opener.open(url, headers=headers, timeout=35) as reply:
+            if reply.status != 200 or reply.headers.get("Content-Range"):
+                raise ValueError("Partial response")
+            raw = reply.read(MAX_BYTES + 1)
+            if not raw or len(raw) > MAX_BYTES or int(reply.headers.get("Content-Length", len(raw))) != len(raw):
+                raise ValueError("Invalid length")
+            result = check(raw)
+            put(key, raw)
+            put(key.with_suffix(JSON_EXT), encoded({
+                "url": url, "retrievedAt": datetime.now(timezone.utc).isoformat(),
+                "etag": reply.headers.get("ETag"), "modified": reply.headers.get("Last-Modified"),
+                "sha256": sha256(raw).hexdigest()}))
+            return raw, result
 
     def request(self, url, check):
         key = self.cache / sha256(checked(url).encode()).hexdigest()
-        info = key.with_suffix(".json")
+        info = key.with_suffix(JSON_EXT)
         old = json.loads(info.read_bytes()) if info.exists() else {}
-        headers = {"User-Agent": "Decisum/1.0 (public Court materials, incremental manual update)"}
-        if key.exists() and sha256(key.read_bytes()).hexdigest() == old.get("sha256"):
-            if old.get("etag"):
-                headers["If-None-Match"] = old["etag"]
-            if old.get("modified"):
-                headers["If-Modified-Since"] = old["modified"]
+        headers = request_headers(key, old)
         for attempt in range(self.retries + 1):
             time.sleep(max(0, self.delay - (time.monotonic() - self.last)))
             self.last = time.monotonic()
             try:
-                with self.opener.open(Request(url, headers=headers), timeout=35) as reply:
-                    checked(reply.geturl())
-                    if reply.status != 200 or reply.headers.get("Content-Range"):
-                        raise ValueError("Partial response")
-                    raw = reply.read(MAX_BYTES + 1)
-                    if not raw or len(raw) > MAX_BYTES or int(reply.headers.get("Content-Length", len(raw))) != len(raw):
-                        raise ValueError("Invalid length")
-                    result = check(raw)
-                    put(key, raw)
-                    put(info, encoded({"url": url, "retrievedAt": datetime.now(timezone.utc).isoformat(),
-                                       "etag": reply.headers.get("ETag"), "modified": reply.headers.get("Last-Modified"),
-                                       "sha256": sha256(raw).hexdigest()}))
-                    return raw, result
+                return self.download(url, headers, key, check)
             except HTTPError as err:
-                if err.code == 304 and key.exists():
-                    body = key.read_bytes()
-                    if sha256(body).hexdigest() != old.get("sha256"):
-                        raise ValueError("Corrupt cache")
-                    return body, check(body)
-                if err.code not in (408, 429, 500, 502, 503, 504) or attempt >= self.retries:
-                    raise
-                wait = err.headers.get("Retry-After")
-                if wait and (not wait.isdigit() or int(wait) > 90):
-                    raise
-                time.sleep(max(2 ** (attempt + 1), int(wait or 0)))
-            except (TimeoutError, URLError, ConnectionError):
+                with err:
+                    if err.code == 304 and key.exists():
+                        body = key.read_bytes()
+                        if sha256(body).hexdigest() != old.get("sha256"):
+                            raise ValueError("Corrupt cache")
+                        return body, check(body)
+                    retry_http(err, attempt, self.retries)
+            except (TimeoutError, URLError, ConnectionError, HTTPException):
                 if attempt >= self.retries:
                     raise
                 time.sleep(2 ** (attempt + 1))
@@ -160,8 +213,11 @@ def pdf_pages(raw, expected=None, extractor="pypdf"):
     return pages
 
 
-def mp3_info(raw):
-    """Reject malformed and truncated MPEG layer III streams, including ID3-only files."""
+APPLICATION_COLLECTION = "Emergency applications"
+DOCKET_PATTERN = re.compile(r"\d{2}[-A]\d{1,6}")
+
+
+def _audio_start(raw):
     pos = 0
     if raw.startswith(b"ID3"):
         if len(raw) < 10 or any(x >= 128 for x in raw[6:10]):
@@ -169,6 +225,12 @@ def mp3_info(raw):
         pos = 10 + sum(raw[6 + i] << (7 * (3 - i)) for i in range(4))
         if raw[3] == 4 and raw[5] & 16:
             pos += 10
+    return pos
+
+
+def mp3_info(raw):
+    """Reject malformed and truncated MPEG layer III streams, including ID3-only files."""
+    pos = _audio_start(raw)
     end = len(raw) - 128 if raw[-128:-125] == b"TAG" else len(raw)
     frames, seconds = 0, 0
     while pos < end:
@@ -193,12 +255,12 @@ def discover(data, plan, fetch, dockets):
     """Compare indexes with bundled sources without treating missing links as deletions."""
     urls = list(plan["indexes"])
     for ident in dockets:
-        if not re.fullmatch(r"\d{2}(?:-|A)\d{1,6}", ident):
+        if not DOCKET_PATTERN.fullmatch(ident):
             raise ValueError("Invalid docket")
         urls.append(f"{COURT}/docket/docketfiles/html/public/{ident}.html")
     known = set()
     for name in ("catalog", "current-term", "court-orders"):
-        known.update(re.findall(r'https://www\.supremecourt\.gov/[^"\s]+', (data / (name + ".json")).read_text("utf8")))
+        known.update(re.findall(r'https://www\.supremecourt\.gov/[^"\s]+', (data / (name + JSON_EXT)).read_text("utf8")))
     changes = {}
     for url in dict.fromkeys(urls):
         try:
@@ -210,7 +272,7 @@ def discover(data, plan, fetch, dockets):
                 raw, links = fetch.request(url, Listing(url).parse)
                 changes[url] = {"linked": len(links), "unmatched": sorted(set(links) - known)}
             changes[url]["sha256"] = sha256(raw).hexdigest()
-        except (OSError, ValueError, ImportError) as err:
+        except (OSError, ValueError, ImportError, HTTPException) as err:
             changes[url] = {"error": str(err)}
     return changes
 
@@ -220,14 +282,30 @@ def fixture(url, directory):
     name = unquote(urlsplit(checked(url)).path.rsplit("/", 1)[-1])
     if "/" in name or "\\" in name or ":" in name or not name.lower().endswith(".pdf"):
         raise ValueError("Invalid local PDF name")
-    return next((p for p in (directory / name, directory / url.rsplit("/", 1)[-1]) if p.is_file()), None)
+    for path in (directory / name, directory / urlsplit(url).path.rsplit("/", 1)[-1]):
+        if path.is_symlink() or path.resolve().parent != directory.resolve():
+            raise ValueError("Local input must be a regular file in the supplied folder")
+        if path.is_file():
+            return path
+    return None
+
+
+def _asset_paths(data, ident):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", ident):
+        raise ValueError("Invalid document ID")
+    names = f"pdfs/{ident}.pdf", f"current-docs/{ident}.json"
+    for name in names:
+        path = data / name
+        if data.is_symlink() or path.parent.is_symlink() or path.is_symlink():
+            raise ValueError("Refusing a symbolic link in the document path")
+    return names
 
 
 def asset(record, ident, title, raw, pages, writes, data):
     digest = sha256(raw).hexdigest()
     if record.get("sha256") and record["sha256"] != digest:
         raise ValueError("Unexpected revision for " + ident)
-    pdf_path, text_path = f"pdfs/{ident}.pdf", f"current-docs/{ident}.json"
+    pdf_path, text_path = _asset_paths(data, ident)
     if (data / pdf_path).exists() and sha256((data / pdf_path).read_bytes()).hexdigest() != digest:
         raise ValueError("Refusing to replace an existing document without a reviewed revision")
     writes[pdf_path] = raw
@@ -272,7 +350,7 @@ def split_opinion(row, doc, opinions, overrides):
 
 def coverage(data, term, overrides):
     def read(name):
-        return json.loads((data / (name + ".json")).read_bytes())
+        return json.loads((data / (name + JSON_EXT)).read_bytes())
     supplements = read("record-supplement")
     sections = {**read("opinion-sections"), **overrides}
     cases = term["cases"]
@@ -289,7 +367,7 @@ def coverage(data, term, overrides):
     links = [d for c in cases for d in c.get("courtLinks", []) if d["type"] != "Audio"]
     term["coverage"].update(
         caseCount=len(cases), meritsDocketCount=len(merits),
-        applicationDocketCount=sum(c["collection"] == "Emergency applications" for c in cases),
+        applicationDocketCount=sum(c["collection"] == APPLICATION_COLLECTION for c in cases),
         argumentRosterCount=sum(c["status"] != "Dismissed" for c in merits),
         documents=len(published), uniqueDocumentCount=len({d["id"] for d in published}),
         readableDocuments=len(published), uniqueReadableDocumentCount=len({d["id"] for d in published}),
@@ -314,19 +392,7 @@ def event(c, day, text, link=None):
         records.sort(key=lambda m: m["date"])
 
 
-def update(data, plan, local=None, fetch=None, all_files=False):
-    def read(name):
-        return json.loads((data / (name + ".json")).read_bytes())
-    files = {k: read(k) for k in [*COMPACT, "case-display", "court-orders", "case-issues", "current-areas", "orders-coverage", "verified-votes"]}
-    term, orders, milestones = files["current-term"], files["court-orders"], files["case-milestones"]
-    cases = {c["id"]: c for c in term["cases"]}
-    seen, writes, errors = {}, {}, {}
-    checked_at = plan["checkedAt"]
-    if plan["term"] != term["term"] or date.fromisoformat(plan["asOf"]) < date.fromisoformat(term["asOf"]):
-        raise ValueError("Wrong term or stale update")
-    if len(cases) != len(term["cases"]):
-        raise ValueError("Duplicate case ID")
-    before = len(cases)
+def _apply_publications(plan, cases, files, read):
     # The reporter PDFs use different pagination from the slip editions.
     # Keep old document IDs, passages, notes and local copy intact.
     if plan.get("publications"):
@@ -341,42 +407,99 @@ def update(data, plan, local=None, fetch=None, all_files=False):
                 raise ValueError("Conflicting reporter citation for " + cid)
             display.update(reporterCitation=pub["citation"], latestPublicationUrl=checked(pub["url"]))
 
-    def load(record):
+
+def linked(c, r):
+    url = checked(r["url"])
+    if any(d.get("sourceUrl") == url for d in c["documents"]):
+        return
+    if not any(d["url"] == url for d in c.setdefault("courtLinks", [])):
+        c["courtLinks"].append({k: r[k] for k in ["date", "category", "label", "type", "url"]})
+
+
+class _DocumentImport:
+    """Keep one source cache and one set of pending writes for this review."""
+    def __init__(self, data, files, local, fetch, all_files):
+        self.data, self.files = data, files
+        self.local, self.fetch, self.all_files = local, fetch, all_files
+        self.seen, self.writes, self.errors = {}, {}, {}
+
+    def load(self, record):
         url = checked(record["url"])
-        if url not in seen:
-            seen[url] = None
-            path = fixture(url, local) if local else None
-            check = lambda raw: pdf_pages(raw, record["pages"], record.get("extractor", "pypdf"))
+        if url not in self.seen:
+            self.seen[url] = None
+            path = fixture(url, self.local) if self.local else None
+            def check(raw):
+                return pdf_pages(raw, record["pages"], record.get("extractor", "pypdf"))
+
             if path:
                 raw = path.read_bytes()
-                seen[url] = raw, check(raw)
-            elif fetch and (all_files or "/DocketPDF/" not in url):
+                self.seen[url] = raw, check(raw)
+            elif self.fetch and (self.all_files or "/DocketPDF/" not in url):
                 try:
-                    seen[url] = fetch.request(url, check)
-                except (OSError, ValueError) as err:
-                    errors[url] = str(err)
-        return seen[url]
+                    self.seen[url] = self.fetch.request(url, check)
+                except (OSError, ValueError, HTTPException) as err:
+                    self.errors[url] = str(err)
+        return self.seen[url]
 
-    def add_case(row, application=False):
-        cid = row["id"]
-        if not re.fullmatch(r"\d{2}(A|-)\d{1,6}", cid) or ("A" in cid) != application:
-            raise ValueError("Invalid docket " + cid)
-        checked(row["sourceUrl"])
-        if cid in cases:
-            if cases[cid]["docket"] != cid or cases[cid]["sourceUrl"] != row["sourceUrl"]:
-                raise ValueError("Conflicting record " + cid)
-            return cases[cid]
-        c = {"id": cid, "docket": cid, "term": term["term"],
-             "collection": "Emergency applications" if application else "Cases for argument",
-             "documents": [], "areas": [], "amici": [], "advocates": [], "relatedDockets": [],
-             "proceedings": [], "docketCheckedAt": checked_at}
-        c.update({k: row[k] for k in ("name", "fullName", "sourceUrl", "relatedDockets", "courtBelow") if k in row})
-        cases[cid] = c
-        term["cases"].append(c)
-        return c
+    def material(self, c, row):
+        url = checked(row["url"])
+        existing = next((d for d in c["documents"] if d.get("sourceUrl") == url), None)
+        if existing:
+            if row.get("sha256"):
+                pdf_path, _ = _asset_paths(self.data, existing["id"])
+                if existing["pdfPath"] != "data/" + pdf_path:
+                    raise ValueError("Invalid path for the existing PDF")
+                raw = (self.data / pdf_path).read_bytes()
+                if row["sha256"] != existing.get("sourceSha256") or sha256(raw).hexdigest() != row["sha256"]:
+                    raise ValueError("Unexpected revision for " + url)
+            if row.get("pages") and existing.get("pageCount") and row["pages"] != existing["pageCount"]:
+                raise ValueError("Existing document page count changed for " + url)
+            return existing
+        source = self.load(row)
+        if not source:
+            linked(c, row)
+            return None
+        cid = c["id"]
+        docid = cid + "-" + source_id(url)
+        if docid in self.files["current-text-index"] or any(d["id"] == docid for d in c["documents"]):
+            raise ValueError("Document ID collision")
+        metadata = asset(row, docid, row["label"], *source, self.writes, self.data)
+        doc = {"id": docid, "caseId": cid, "title": row["label"], "sourceUrl": url,
+               "type": row["type"], "category": row["category"], "date": row["date"], **metadata}
+        for key in ("opinionType", "opinionAuthor", "revisionSourceUrl", "revised"):
+            if key in row:
+                doc[key] = row[key]
+        self.files["current-text-index"][docid] = metadata
+        self.files["pdf-paths"][docid] = metadata["pdfPath"]
+        c["documents"].insert(0, doc)
+        if "courtLinks" in c:
+            c["courtLinks"] = [d for d in c["courtLinks"] if d["url"] != url]
+        return doc
 
+
+def _add_case(cases, term, row, checked_at, application=False):
+    cid = row["id"]
+    if not DOCKET_PATTERN.fullmatch(cid) or ("A" in cid) != application:
+        raise ValueError("Invalid docket " + cid)
+    checked(row["sourceUrl"])
+    if cid in cases:
+        if cases[cid]["docket"] != cid or cases[cid]["sourceUrl"] != row["sourceUrl"]:
+            raise ValueError("Conflicting record " + cid)
+        return cases[cid]
+    c = {"id": cid, "docket": cid, "term": term["term"],
+         "collection": APPLICATION_COLLECTION if application else "Cases for argument",
+         "documents": [], "areas": [], "amici": [], "advocates": [], "relatedDockets": [],
+         "proceedings": [], "docketCheckedAt": checked_at}
+    c.update({k: row[k] for k in ("name", "fullName", "sourceUrl", "relatedDockets", "courtBelow") if k in row})
+    cases[cid] = c
+    term["cases"].append(c)
+    return c
+
+
+def _apply_grants(plan, cases, files):
+    term, milestones = files["current-term"], files["case-milestones"]
     for row in plan["grants"]:
-        c = add_case(row)
+        c = _add_case(cases, term, row, plan["checkedAt"])
         cid = c["id"]
         c.setdefault("status", "Granted")
         c.update(granted=row["granted"], rosterSource=term["sources"]["roster"],
@@ -391,6 +514,8 @@ def update(data, plan, local=None, fetch=None, all_files=False):
         reason = "Review granted" + (f" and consolidated with {other[0]}" if other else "") + "."
         event(c, row["granted"], row.get("grantText", reason))
 
+
+def _apply_captions(plan, cases):
     for row in plan["captions"]:
         c = cases[row["id"]]
         if c["name"] not in (row["oldName"], row["name"]):
@@ -400,14 +525,17 @@ def update(data, plan, local=None, fetch=None, all_files=False):
     for cid, names in plan.get("argumentAliases", {}).items():
         cases[cid]["aliases"] = list(dict.fromkeys(cases[cid].get("aliases", []) + names))
 
+
+def _apply_proceedings(plan, cases, term):
+    checked_at = plan["checkedAt"]
     for row in plan["applications"]:
-        c = add_case(row, True)
+        c = _add_case(cases, term, row, checked_at, application=True)
         c["applicationFiled"] = row["applicationFiled"]
     for cid, additions in plan["proceedings"].items():
         c = cases[cid]
         for day, desc in additions:
             event(c, day, desc)
-        if c["collection"] == "Emergency applications":
+        if c["collection"] == APPLICATION_COLLECTION:
             state, result, decided = final_state(c["proceedings"])
             if [state, result, decided] != plan["applicationResults"][cid]:
                 raise ValueError("Application status mismatch: " + cid)
@@ -421,45 +549,8 @@ def update(data, plan, local=None, fetch=None, all_files=False):
             if not any(d["sourceUrl"] == item["sourceUrl"] for d in group):
                 group.append(item)
 
-    def linked(c, r):
-        url = checked(r["url"])
-        if any(d.get("sourceUrl") == url for d in c["documents"]):
-            return
-        if not any(d["url"] == url for d in c.setdefault("courtLinks", [])):
-            c["courtLinks"].append({k: r[k] for k in ["date", "category", "label", "type", "url"]})
 
-    def material(c, row):
-        url = checked(row["url"])
-        existing = next((d for d in c["documents"] if d.get("sourceUrl") == url), None)
-        if existing:
-            if row.get("sha256"):
-                raw = (data.parent / existing["pdfPath"]).read_bytes()
-                if row["sha256"] != existing.get("sourceSha256") or sha256(raw).hexdigest() != row["sha256"]:
-                    raise ValueError("Unexpected revision for " + url)
-            if row.get("pages") and existing.get("pageCount") and row["pages"] != existing["pageCount"]:
-                raise ValueError("Existing document page count changed for " + url)
-            return existing
-        source = load(row)
-        if not source:
-            linked(c, row)
-            return None
-        cid = c["id"]
-        docid = cid + "-" + source_id(url)
-        if docid in files["current-text-index"] or any(d["id"] == docid for d in c["documents"]):
-            raise ValueError("Document ID collision")
-        metadata = asset(row, docid, row["label"], *source, writes, data)
-        doc = {"id": docid, "caseId": cid, "title": row["label"], "sourceUrl": url,
-               "type": row["type"], "category": row["category"], "date": row["date"], **metadata}
-        for key in ("opinionType", "opinionAuthor", "revisionSourceUrl", "revised"):
-            if key in row:
-                doc[key] = row[key]
-        files["current-text-index"][docid] = metadata
-        files["pdf-paths"][docid] = metadata["pdfPath"]
-        c["documents"].insert(0, doc)
-        if "courtLinks" in c:
-            c["courtLinks"] = [d for d in c["courtLinks"] if d["url"] != url]
-        return doc
-
+def _apply_arguments(plan, cases, milestones, documents):
     for row in plan["arguments"]:
         c = cases[row["id"]]
         if c.get("scheduledArgument") != row["date"] or c.get("audio", {}).get("url") not in (None, row["audioUrl"]):
@@ -469,7 +560,7 @@ def update(data, plan, local=None, fetch=None, all_files=False):
         event(c, row["date"], "Oral argument heard.")
         linked(c, {"date": row["date"], "url": row["sourceUrl"], "type": "Audio",
                    "category": "Argument", "label": "Court audio player"})
-        doc = material(c, {"date": row["date"], "url": row["transcriptUrl"], "type": "Transcript",
+        doc = documents.material(c, {"date": row["date"], "url": row["transcriptUrl"], "type": "Transcript",
                            "category": "Argument", "label": "Oral Argument Transcript", "pages": row["pages"]})
         for name, role in row["advocates"]:
             a = next((a for a in c["advocates"] if a["name"] == name), None)
@@ -479,34 +570,42 @@ def update(data, plan, local=None, fetch=None, all_files=False):
             if doc:
                 a["documentId"] = doc["id"]
 
-    for row in plan["filings"]:
-        c = cases[row["caseId"]]
-        doc = material(c, row)
-        if row["category"] == "Amicus":
-            name = row["label"].removeprefix("Amicus brief of ").removesuffix(" (submitted)")
-            group = next((a for a in c["amici"] if a.get("sourceUrl") == row["url"]), None)
-            if group is None:
-                slug = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
-                group = {"name": name, "id": slug, "documentIds": [], "sourceUrl": row["url"]}
-                c["amici"].append(group)
-            if doc and doc["id"] not in group["documentIds"]:
-                group["documentIds"].append(doc["id"])
-                doc["amiciName"] = name
-        if row.get("activity"):
-            event(c, row["date"], row["activity"], {"label": row["label"], "url": row["url"]})
-        if row.get("decision"):
-            decision = row["decision"]
-            c.update(status="Decided", decided=row["date"], result=decision["result"],
-                     decision={"holding": decision["holding"], "holdingAttribution": "Summary",
-                               "sourceUrl": row["url"], "opinions": decision["opinions"]})
-            if doc:
-                for op in c["decision"]["opinions"]:
-                    op["documentId"] = doc["id"]
-                if row.get("splitSections"):
-                    split_opinion(row, doc, c["decision"]["opinions"], files["opinion-section-overrides"])
-            if decision.get("vote"):
-                files["verified-votes"][c["id"]] = decision["vote"]
 
+def _apply_filing(row, c, files, documents):
+    doc = documents.material(c, row)
+    if row["category"] == "Amicus":
+        name = row["label"].removeprefix("Amicus brief of ").removesuffix(" (submitted)")
+        group = next((a for a in c["amici"] if a.get("sourceUrl") == row["url"]), None)
+        if group is None:
+            slug = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
+            group = {"name": name, "id": slug, "documentIds": [], "sourceUrl": row["url"]}
+            c["amici"].append(group)
+        if doc and doc["id"] not in group["documentIds"]:
+            group["documentIds"].append(doc["id"])
+            doc["amiciName"] = name
+    if row.get("activity"):
+        event(c, row["date"], row["activity"], {"label": row["label"], "url": row["url"]})
+    if row.get("decision"):
+        decision = row["decision"]
+        c.update(status="Decided", decided=row["date"], result=decision["result"],
+                 decision={"holding": decision["holding"], "holdingAttribution": "Summary",
+                           "sourceUrl": row["url"], "opinions": decision["opinions"]})
+        if doc:
+            for op in c["decision"]["opinions"]:
+                op["documentId"] = doc["id"]
+            if row.get("splitSections"):
+                split_opinion(row, doc, c["decision"]["opinions"], files["opinion-section-overrides"])
+        if decision.get("vote"):
+            files["verified-votes"][c["id"]] = decision["vote"]
+
+
+def _source_count(source, entries):
+    if source["kind"] == "Orders by circuit":
+        return sum(bool(d.get("circuitSourceUrl")) for d in entries)
+    return sum(d["sourceIndex"] == source["url"] for d in entries)
+
+
+def _apply_orders(plan, term, orders, documents):
     bundled = {d["sourceUrl"]: d for d in orders["documents"]}
     external = {d["sourceUrl"]: d for d in orders.get("externalDocuments", [])}
     for row in plan["orders"]:
@@ -516,9 +615,9 @@ def update(data, plan, local=None, fetch=None, all_files=False):
         ident = "court-order-" + source_id(url, 16)
         entry = {k: row[k] for k in ("title", "kind", "date", "dockets", "sourceIndex", "circuitSourceUrl") if k in row}
         entry.update(id=ident, term=term["term"], sourceUrl=url, caseId=f"orders-{term['term']}", category="Other", type="Order")
-        source = load(row)
+        source = documents.load(row)
         if source:
-            meta = asset(row, ident, entry["title"], *source, writes, data)
+            meta = asset(row, ident, entry["title"], *source, documents.writes, documents.data)
             if meta.get("scanOnly"):
                 raise ValueError("Order has no extractable text")
             entry.update(**meta, searchText=" ".join(" ".join(p["text"].split()) for p in source[1])[:8000])
@@ -528,16 +627,20 @@ def update(data, plan, local=None, fetch=None, all_files=False):
             external[url] = dict(entry, externalOnly=True)
     orders["documents"] = sorted(bundled.values(), key=lambda d: d["date"], reverse=True)
     orders["externalDocuments"] = sorted(external.values(), key=lambda d: d["date"], reverse=True)
-    orders["checkedAt"] = checked_at
+    orders["checkedAt"] = plan["checkedAt"]
     for source in orders["sources"]:
-        def listed(d):
-            return bool(d.get("circuitSourceUrl")) if source["kind"] == "Orders by circuit" else d["sourceIndex"] == source["url"]
-        source["documents"] = sum(map(listed, bundled.values()))
-        source["externalOnly"] = sum(map(listed, external.values()))
+        source["documents"] = _source_count(source, bundled.values())
+        source["externalOnly"] = _source_count(source, external.values())
+    if set(bundled).intersection(external):
+        raise ValueError("Duplicate order")
 
+
+def _update_review(data, plan, cases, files):
+    term, orders = files["current-term"], files["court-orders"]
+    checked_at = plan["checkedAt"]
     # Keep the previous scan and its exceptions intact. This scan is explicitly bounded.
     scan = plan["discovery"]
-    applications = [c for c in cases.values() if c["collection"] == "Emergency applications"]
+    applications = [c for c in cases.values() if c["collection"] == APPLICATION_COLLECTION]
     files["orders-coverage"]["latestReview"] = {
         "checkedAt": checked_at, **scan,
         "includedCount": len(applications),
@@ -553,11 +656,14 @@ def update(data, plan, local=None, fetch=None, all_files=False):
         "meritsDocketsChecked": sum("-" in x for x in plan["checkedDockets"]),
         "newMeritsCases": len(plan["grants"]), "newApplicationCases": len(plan["applications"]),
         "argumentTranscripts": term["coverage"]["readableByCategory"]["Argument"],
-        "newArguments": len(plan["arguments"]), "orderDocuments": len(bundled),
-        "externalOrderDocuments": len(external), "externalOnlyFilings": term["coverage"]["externalOnlyFilings"],
+        "newArguments": len(plan["arguments"]), "orderDocuments": len(orders["documents"]),
+        "externalOrderDocuments": len(orders["externalDocuments"]), "externalOnlyFilings": term["coverage"]["externalOnlyFilings"],
         "argumentsWithSynchronizedTiming": sum(bool(c.get("audio", {}).get("url")) for c in cases.values()),
         "uniqueArgumentRecordings": term["coverage"]["uniqueAudioRecordings"], "notes": plan["notes"],
     }
+
+
+def _validate_cases(plan, cases):
     for c in cases.values():
         if len(c["documents"]) != len({d["id"] for d in c["documents"]}):
             raise ValueError("Duplicate document in " + c["id"])
@@ -569,62 +675,106 @@ def update(data, plan, local=None, fetch=None, all_files=False):
     for row in plan["grants"]:
         if any(row["id"] not in cases[x]["relatedDockets"] for x in row["relatedDockets"]):
             raise ValueError("Nonreciprocal consolidation")
-    if set(bundled).intersection(external):
-        raise ValueError("Duplicate order")
+
+
+def update(data, plan, local=None, fetch=None, all_files=False):
+    def read(name):
+        return json.loads((data / (name + JSON_EXT)).read_bytes())
+    files = {k: read(k) for k in [*COMPACT, "case-display", "court-orders", "case-issues", "current-areas", "orders-coverage", "verified-votes"]}
+    term = files["current-term"]
+    cases = {c["id"]: c for c in term["cases"]}
+    if plan["term"] != term["term"] or date.fromisoformat(plan["asOf"]) < date.fromisoformat(term["asOf"]):
+        raise ValueError("Wrong term or stale update")
+    if len(cases) != len(term["cases"]):
+        raise ValueError("Duplicate case ID")
+    before = len(cases)
+
+    documents = _DocumentImport(data, files, local, fetch, all_files)
+    _apply_publications(plan, cases, files, read)
+    _apply_grants(plan, cases, files)
+    _apply_captions(plan, cases)
+    _apply_proceedings(plan, cases, term)
+    _apply_arguments(plan, cases, files["case-milestones"], documents)
+    for row in plan["filings"]:
+        _apply_filing(row, cases[row["caseId"]], files, documents)
+    _apply_orders(plan, term, files["court-orders"], documents)
+    _update_review(data, plan, cases, files)
+    _validate_cases(plan, cases)
+
+    writes = documents.writes
     for name, obj in files.items():
-        writes[name + ".json"] = encoded(obj, name in COMPACT)
+        writes[name + JSON_EXT] = encoded(obj, name in COMPACT)
     changed = {name: raw for name, raw in writes.items()
                if not (data / name).exists() or (data / name).read_bytes() != raw}
     return changed, {
         "asOf": term["asOf"], "addedCases": len(cases) - before, "cases": len(cases),
-        "changedFiles": sorted(changed), "downloadsFailed": errors, **term["sourceChecks"]
+        "changedFiles": sorted(changed), "downloadsFailed": documents.errors, **term["sourceChecks"]
     }
 
 
-def main():
+def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", type=Path, default=DEFAULT, help="Reviewed update JSON")
-    parser.add_argument("--cache", type=Path, default=CACHE)
+    plans = {p.name: p for p in DEFAULT.parent.glob("*.json")
+             if p.is_file() and p.resolve().parent == DEFAULT.parent and not p.is_symlink()}
+    parser.add_argument("--plan", choices=sorted(plans), default=DEFAULT.name,
+                        help="Reviewed JSON filename from scripts/court_updates")
     parser.add_argument("--delay", type=float, default=1.25)
-    parser.add_argument("--local", type=Path, help="Folder of official PDFs with original basenames")
+    parser.add_argument("--local", action="store_true", help="Read PDFs from scripts/cache/originals")
     parser.add_argument("--download", choices=["primary", "all"], help="Fetch unbundled sources")
     parser.add_argument("--discover", action="store_true", help="Report index changes only")
     parser.add_argument("--check-media", action="store_true", help="Check official MP3s in this plan without publishing")
     parser.add_argument("--docket", action="append", default=[], help="Additional docket to compare during discovery")
-    parser.add_argument("--report", type=Path, help="Optional JSON report outside dist")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--write", action="store_true")
     action.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.cache.resolve().is_relative_to(DATA.parent.resolve()) or (
-            args.report and args.report.resolve().is_relative_to(DATA.parent.resolve())):
-        parser.error("Cache and reports belong outside dist")
-    plan = json.loads(args.plan.read_bytes())
-    fetch = Fetch(args.cache, args.delay)
+    if args.check_media and (args.write or args.discover):
+        parser.error("Run media validation independently of writes and discovery")
+    if args.discover and args.write:
+        parser.error("Discovery never publishes or applies candidates")
+    if any(p.resolve() != p for p in (CACHE, ORIGINALS, DATA)):
+        parser.error("Data and working directories cannot be redirected")
+    return args, json.loads(plans[args.plan].read_bytes())
+
+
+def media_report(plan, fetch):
+    report = {"media": {}, "downloadsFailed": {}}
+    for row in plan["arguments"]:
+        url = checked(row["audioUrl"])
+        try:
+            _, result = fetch.request(url, mp3_info)
+            report["media"][url] = result
+        except (OSError, ValueError, HTTPException) as err:
+            report["downloadsFailed"][url] = str(err)
+    return report
+
+
+def publish_files(writes):
+    # Validate all targets before the first write. Publish assets before indexes.
+    for name in writes:
+        if Path(name).is_absolute() or ".." in Path(name).parts:
+            raise ValueError("Invalid data path")
+        target = DATA / name
+        if (target.resolve() != target or target.parent not in (DATA, DATA / "pdfs", DATA / "current-docs")
+                or not re.fullmatch(r"[\w.-]+\.(?:json|pdf)", target.name)):
+            raise ValueError("Unrecognized Court data output")
+    for name in sorted(writes, key=lambda n: ("/" not in n, n == "current-term.json")):
+        put(DATA / name, writes[name])
+
+
+def main():
+    args, plan = arguments()
+    fetch = Fetch(CACHE, args.delay)
     if args.check_media:
-        if args.write or args.discover:
-            parser.error("Run media validation independently of writes and discovery")
-        report = {"media": {}, "downloadsFailed": {}}
-        for row in plan["arguments"]:
-            url = checked(row["audioUrl"])
-            try:
-                _, result = fetch.request(url, mp3_info)
-                report["media"][url] = result
-            except (OSError, ValueError) as err:
-                report["downloadsFailed"][url] = str(err)
+        report = media_report(plan, fetch)
     elif args.discover:
-        if args.write:
-            parser.error("Discovery never publishes or applies candidates")
         report = discover(DATA, plan, fetch, args.docket)
     else:
-        writes, report = update(DATA, plan, args.local, fetch if args.download else None, args.download == "all")
+        writes, report = update(DATA, plan, ORIGINALS if args.local else None,
+                                fetch if args.download else None, args.download == "all")
         report["mode"] = "write" if args.write else "dry-run"
         if args.write:
-            # Assets first, manifests last. All validation runs before the first write.
-            for path, raw in sorted(writes.items(), key=lambda p: ("/" not in p[0], p[0] == "current-term.json")):
-                put(DATA / path, raw)
-    if args.report:
-        put(args.report, encoded(report))
+            publish_files(writes)
     print(json.dumps(report, indent=2, ensure_ascii=True))
     if report.get("downloadsFailed") or (args.discover and any("error" in entry for entry in report.values())):
         raise SystemExit(2)

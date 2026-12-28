@@ -48,14 +48,14 @@ The current-term index now has 1,590 case materials on 146 dockets, with at leas
 Run from the repository root. The manual importer defaults to review mode. Network discovery and acquisition need access to www.supremecourt.gov. PDF imports use `pypdf` (tested with 6.21.4) and `pdfplumber` (0.11.9 for Salazar). The static build has no new Python dependency.
 
 ```sh
-python scripts/refresh_court.py --discover --docket 25-459 --report scripts/cache/discovery.json
+python scripts/refresh_court.py --discover --docket 25-459 > discovery.json
 python scripts/refresh_court.py --dry-run
-python scripts/refresh_court.py --check-media --report scripts/cache/audio.json
-python scripts/refresh_court.py --download primary --dry-run --report scripts/cache/primary.json
+python scripts/refresh_court.py --check-media > audio.json
+python scripts/refresh_court.py --download primary --dry-run > primary.json
 python scripts/check_primary_import.py
 python scripts/check_primary_import.py --filings
-python scripts/refresh_court.py --local /path/to/original-pdfs --dry-run
-python scripts/refresh_court.py --local /path/to/original-pdfs --write
+python scripts/refresh_court.py --local --dry-run
+python scripts/refresh_court.py --local --write
 python scripts/refresh_court.py --dry-run
 python scripts/check_court_refresh.py -v
 python scripts/check_orders.py
@@ -64,11 +64,11 @@ node scripts/check_emergency_docket.mjs
 node scripts/check_argument_timing.mjs
 ```
 
-Review candidate links, publication revisions, page counts, dispositions, consolidations and changes in captions directly at the Court. Copy the dated JSON in `scripts/court_updates` for the next review and use `--plan PATH`. Retain prior records and provide only reviewed changes. The default plan targets OT26. A new term requires an explicit archive and current-term switch. Review term boundaries before changing that target.
+Review candidate links, publication revisions, page counts, dispositions, consolidations and changes in captions directly at the Court. Copy the dated JSON in `scripts/court_updates` for the next review and use `--plan YYYY-MM-DD.json`. Retain prior records and provide only reviewed changes. The default plan targets OT26. A new term requires an explicit archive and current-term switch. Review term boundaries before changing that target.
 
 The release helper defaults to the ten reviewed primary sources. Its `--filings` mode retrieves only remaining approved DocketPDF links from this review. It checks page counts and hashes, retains source links for failed or deferred files, and reserves room for index growth within a cumulative 225 MB limit. It runs the importer, order and term-reader checks before reporting success. A partial run lists each failure and reports the new records, paths and byte count. If all attempted downloads fail the helper exits with status 2. Repeating it retries only the remaining links.
 
-For local PDFs, supply `--local DIRECTORY` with original filenames. Check the dry-run report, expected page counts and source versions before adding `--write`. The updater uses a host allowlist, conditional requests, a minimum one-second interval, bounded retries, atomic file replacement, length and format checks, SHA-256 digests and historical URL-derived IDs. Inspect the generated diff and size before packaging. On a failed download the importer leaves the last bundled document in place, reports the failed URL and exits nonzero. Candidate links never imply an outcome. Changed recordings require a separate alignment review.
+For local PDFs, place original filenames in `scripts/cache/originals` and pass `--local`. Check the dry-run report, expected page counts and source versions before adding `--write`. Only files in scripts/court_updates can be selected. Cache and original directories are fixed, and reports go to standard output. The updater uses a fixed Court HTTPS origin, conditional requests, a minimum one-second interval, bounded retries, atomic file replacement, length and format checks, SHA-256 digests and the existing IDs for previously published URLs and SHA-256 suffixes for new URLs. Inspect the generated diff and size before packaging. On a failed download the importer leaves the last bundled document in place, reports the failed URL and exits nonzero. Candidate links never imply an outcome. Changed recordings require a separate alignment review.
 
 ## Test record
 

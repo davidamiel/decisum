@@ -16,7 +16,7 @@ const writeBatch=()=>{
     delete:ref=>rows.push({ref,remove:true}),
     async commit(){
       testing.writes.push(...rows);
-      if(testing.failNext){testing.failNext=false;throw Error('mock write failed')}
+      if(testing.failNext){testing.failNext=false;throw new Error('mock write failed')}
       for(const row of rows)if(row.remove)testing.cloud.delete(row.ref);else testing.cloud.set(row.ref,row.value);
     }
   };

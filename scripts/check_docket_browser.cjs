@@ -1,5 +1,6 @@
 // Exercise the local UI in Chrome without sending credentials or account writes.
 const {chromium}=require('playwright');
+const {randomBytes}=require('node:crypto');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
 const dist=path.resolve(process.env.NINEFOLD_BUILD_DIR||path.join(root,'dist'));
@@ -112,7 +113,7 @@ const run=async()=>{
     await page.getByLabel('Email',{exact:true}).fill('fixture@example.invalid');
     await page.locator('.account-reset').click();
     await page.waitForFunction(()=>window.resetRequested);
-    await page.locator('.account-email input[type=password]').fill('test-fixture');
+    await page.locator('.account-email input[type=password]').fill(randomBytes(24).toString('base64url'));
     await page.locator('.account-email button[type=submit]').click();
     await page.waitForFunction(()=>window.__court.state.saved.includes('24-1016'));
     await hash('#/library');

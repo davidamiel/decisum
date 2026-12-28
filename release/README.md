@@ -23,7 +23,7 @@ With a simulated shared 5 Mbit/s connection and 120 ms latency at 390 px, one Ch
 
 ## Maintenance
 
-Use Node 24 and Python 3.12 with a fresh directory outside the checkout. The output directory must be exclusive to this build. The manual Decisum release checks workflow runs the browser tests. Court updates require review of the next dated plan before writes. See release/court.md.
+Use Node 24 and Python 3.12 on Linux x86-64 (matching the pinned test wheels) with a fresh directory outside the checkout. The output directory must be exclusive to this build. The manual Decisum release checks workflow runs the browser tests. Court updates require review of the next dated plan before writes. See release/court.md.
 
 ```sh
 export NINEFOLD_BUILD_DIR="$(mktemp -d)/site-build"
@@ -31,7 +31,7 @@ npm ci --ignore-scripts
 npm run build
 npm run check
 npm run check:release
-python -m pip install pypdf pdfplumber
+python -m pip install --only-binary=:all: --require-hashes -r scripts/qa/requirements.txt
 python scripts/check_court_refresh.py
 node scripts/check_docket.mjs
 node scripts/check_listener.mjs

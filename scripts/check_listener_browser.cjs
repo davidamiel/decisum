@@ -146,7 +146,7 @@ async function checkListener(page,url=base,{capture=async()=>{},testMedia=true}=
  }
  await click('recording-stop');
  assert.equal(await bar.count(),0);
- for(const id of ['25-1017','26-426','25-965']){
+ async function checkUntimedSession(id){
   await open('case/'+id+'?section=Argument');
   await page.locator('[data-action="listen"][data-value="'+id+'"]').first().click();
   assert(await paused());
@@ -179,6 +179,7 @@ async function checkListener(page,url=base,{capture=async()=>{},testMedia=true}=
   await click('recording-stop');
   console.log(id,total,'transcript-only exchanges');
  }
+ for(const id of ['25-1017','26-426','25-965'])await checkUntimedSession(id);
  if(testMedia){
   await open(casePath+'&listen=argument&session=official-25-840&t=92.12');
   await bar.waitFor();await ready();await near(92.12);assert(await paused());

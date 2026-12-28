@@ -23,7 +23,7 @@ jobs:
       - run: npm run build
       - run: npm run check
       - run: npm run check:release
-      - run: python -m pip install pypdf pdfplumber
+      - run: python -m pip install --require-hashes --only-binary=:all: -r scripts/qa/requirements.txt
       - run: python scripts/check_court_refresh.py
       - run: node scripts/check_listener.mjs && node scripts/check_docket.mjs
       - name: Test browsers against the packaged site at /ninefold/
@@ -31,8 +31,9 @@ jobs:
           NINEFOLD_URL: http://127.0.0.1:4173/ninefold/
         run: |
           set -e
-          npm install --no-save --ignore-scripts --no-audit playwright axe-core
-          npx playwright install --with-deps chromium firefox webkit
+          npm ci --prefix scripts/qa --ignore-scripts --no-audit
+          export NODE_PATH="$PWD/scripts/qa/node_modules"
+          node scripts/qa/node_modules/playwright/cli.js install --with-deps chromium firefox webkit
           mkdir -p "$RUNNER_TEMP/www"
           ln -s "$NINEFOLD_BUILD_DIR" "$RUNNER_TEMP/www/ninefold"
           python -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" > "$RUNNER_TEMP/preview.log" 2>&1 &

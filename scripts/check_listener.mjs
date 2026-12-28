@@ -5,11 +5,11 @@ import {sitting, sessionTerm, exchangesFor, exchangeAt, turnTime} from '../dist/
 import {sentenceAtTime} from '../dist/transcript-timing.js';
 
 class Media extends EventTarget {
-  readyState=0; paused=true; ended=false; currentTime=0; duration=NaN;
+  readyState=0; paused=true; ended=false; currentTime=0; duration=Number.NaN;
   play(){ this.paused=false; return Promise.resolve() }
   pause(){this.paused=true}
-  removeAttribute(){}
-  load(){}
+  removeAttribute(name){if(name==='src')this.src=''}
+  load(){this.readyState=0;this.currentTime=0;this.duration=Number.NaN}
   fire(type){this.dispatchEvent(new Event(type))}
   ready(){this.readyState=1; this.duration=200;this.fire('loadedmetadata')}
 }
@@ -17,7 +17,7 @@ const saves=[],changes=[];
 function make(seconds=47,waitForCue=false){
  const media=new Media();
  const t=new ListeningTrack({media,url:'./sample.mp3',seconds,waitForCue,
-   onTick:()=>{},onChange:name=>changes.push(name),
+   onTick:()=>assert(Number.isFinite(t.position)),onChange:name=>changes.push(name),
    onSave:()=>{if(t.ready&&t.dirty){saves.push(t.position);t.dirty=false}}});
  t.load(false);return t;
 }
@@ -26,6 +26,7 @@ assert.equal(a.position,47);
 assert.equal(a.media.currentTime,0);
 assert.equal(a.media.paused,true);
 a.media.fire('timeupdate');a.media.fire('pause');a.dispose();
+assert.equal(a.media.src,'','closing releases the recording');
 assert.deepEqual(saves,[],'closing during startup cannot replace local progress with zero');
 const b=make(35);
 a.media.ready();a.media.fire('error');

@@ -48,7 +48,14 @@ export function connect(config,notify,options={}){
       audioProgress:Object.fromEntries(values.progress.filter(x=>x.id.startsWith('audio:')).map(x=>[x.id,x.value])),
       recents:values.progress.find(x=>x.id==='_reading')?.value.items||[]});
    }
-  },error=>{if(generation!==revision)return;loaded.delete(name);api.ready=false;notify({type:'error',message:'My Docket could not sync. Check your connection and try again.',error});}));
+  },error=>{
+   if(generation!==revision){
+    return;
+   }
+   loaded.delete(name);
+   api.ready=false;
+   notify({type:'error',message:'My Docket could not sync. Check your connection and try again.',error});
+  }));
  });
  api.dispose=()=>{revision++;clearTimeout(progressTimer);clearTimeout(retryTimer);globalThis.removeEventListener?.('online',flushAudio);stopAuth();stops.forEach(stop=>stop());};
  api.login=()=>signInWithPopup(auth,new GoogleAuthProvider());
@@ -267,7 +274,7 @@ export function connect(config,notify,options={}){
  };
  // The local player checkpoint precedes this request. Transactions compare
  // save times, never playheads, so deliberate rewinds work offline too.
- async function flushAudio(){
+ function flushAudio(){
   if(!api.ready || !api.user || globalThis.navigator?.onLine===false)return;
   const uid=api.user.uid,generation=revision;
   for(const [id,value] of audioQueue){
@@ -278,7 +285,12 @@ export function connect(config,notify,options={}){
     const current=await tx.get(ref);
     if(generation!==revision || auth.currentUser?.uid!==uid)return;
     if((current.data()?.value?.savedAt||0)>=value.savedAt)return;
-    tx.set(ref,{id,value:JSON.parse(JSON.stringify(value)),updatedAt:serverTimestamp()});
+    const checkpoint=structuredClone(value);
+    // Omit optional, unset fields. Firestore does not accept undefined.
+    for(const key of Object.keys(checkpoint)){
+     if(checkpoint[key]===undefined)delete checkpoint[key];
+    }
+    tx.set(ref,{id,value:checkpoint,updatedAt:serverTimestamp()});
    }).then(()=>{
     if(generation!==revision)return;
     audioBusy.delete(id);

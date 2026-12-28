@@ -71,7 +71,7 @@ async function checkReader(page,url=base,capture=async()=>{}){
  await page.waitForFunction(()=>document.querySelector('#reader-find-bar output').textContent.includes(' of '));
  await capture('reader-find-dark');
  if(await page.evaluate(()=>!!CSS.highlights)){
-  assert.match(await page.evaluate(()=>[...CSS.highlights.get('reader-hit')][0].toString()),/Ruidosa/i);
+  assert.match(await page.evaluate(()=>[...CSS.highlights.get('reader-hit')][0].cloneContents().textContent),/Ruidosa/i);
  }
  await input.fill('nosuchword-000000');
  await page.waitForFunction(()=>document.querySelector('#reader-find-bar output').textContent==='No matches');

@@ -7,7 +7,7 @@ import tempfile
 from unittest import TestCase, main, mock
 from urllib.error import HTTPError
 
-from refresh_court import (DATA, DEFAULT, Fetch, Listing, asset, checked,
+from refresh_court import (CourtOrigin, publish_files, DATA, DEFAULT, Fetch, Listing, asset, checked,
                            mp3_info, pdf_pages, source_id, update)
 
 
@@ -145,6 +145,30 @@ class CourtReview(TestCase):
                 with self.assertRaises(ValueError):
                     fetch.request(url, len)
             self.assertEqual((Path(tmp) / sha256(url.encode()).hexdigest()).read_bytes(), b"abc")
+
+    def test_output_boundaries(self):
+        with mock.patch("refresh_court.put") as writer:
+            for bad in ("../notes.json", "pdfs/nested/child.pdf", "other/file.json", "file.txt"):
+                with self.assertRaises(ValueError):
+                    publish_files({"current-term.json": b"{}", bad: b"bad"})
+            writer.assert_not_called()
+
+    def test_fixed_court_origin(self):
+        source = CourtOrigin()
+        with mock.patch("refresh_court.HTTPSConnection") as connection:
+            with self.assertRaises(ValueError):
+                with source.open("https://example.org/order.pdf", {}, 15):
+                    self.fail("Unexpected origin accepted")
+            connection.assert_not_called()
+            reply = connection.return_value.getresponse.return_value.__enter__.return_value
+            reply.status = 302
+            reply.headers = {"Location": "https://example.org/"}
+            with self.assertRaises(HTTPError):
+                with source.open("https://www.supremecourt.gov/orders/test.pdf", {}, 15):
+                    self.fail("Unexpected redirect accepted")
+            connection.assert_called_once_with("www.supremecourt.gov", timeout=15)
+            connection.return_value.request.assert_called_once_with("GET", "/orders/test.pdf", headers={})
+            connection.return_value.close.assert_called_once()
 
     def test_real_assets(self):
         for path in (DATA.parent / "audio").glob("*.mp3"):

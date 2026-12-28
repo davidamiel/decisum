@@ -2,6 +2,14 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const base=process.env.NINEFOLD_URL||'http://127.0.0.1:4173/ninefold/';
+async function checkAccessibility(page,route,errors){
+ if(!await page.evaluate(()=>!!window.axe))await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+ const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes.slice(0,3).map(n=>n.target)]));
+ console.log('Accessibility',route,JSON.stringify(violations));
+ for(const [rule,impact] of violations){
+  if(['critical','serious'].includes(impact))errors.push(route+' '+rule);
+ }
+}
 (async()=>{
  const b=await chromium.launch(process.env.BROWSER_CHANNEL?{channel:process.env.BROWSER_CHANNEL}:{});
  try{
@@ -20,12 +28,7 @@ const base=process.env.NINEFOLD_URL||'http://127.0.0.1:4173/ninefold/';
   await p.goto(base+'#/'+route);
   await p.waitForFunction(r=>window.__court?.state.route===r,route.split(/[/?]/)[0]);
   if(route.startsWith('reader'))await p.waitForSelector('.document-body');
-  if(process.env.AXE){
-   if(!await p.evaluate(()=>!!window.axe))await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
-   const violations=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes.slice(0,3).map(n=>n.target)]));
-   console.log('Accessibility',route,JSON.stringify(violations));
-   for(const [rule,impact] of violations)if(['critical','serious'].includes(impact))errors.push(route+' '+rule);
-  }
+  if(process.env.AXE)await checkAccessibility(p,route,errors);
  }
  await p.goto(base+'#/case/25-459');
  await p.reload();await p.waitForFunction(()=>window.__court?.state.caseId==='25-459');
