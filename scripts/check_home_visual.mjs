@@ -70,7 +70,7 @@ function requestRoute(rawUrl){
   const decoded=[];
   for(const segment of rawPath.slice(mount.length).split('/')){
     const part=decodeURIComponent(segment);
-    if(!part||part==='.'||part==='..'||part.includes('/')||part.includes('\\')||Array.from(part).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))return null;
+    if(!part||part==='.'||part==='..'||part.includes('/')||part.includes('\\')||Array.from(part).some(c=>c.codePointAt(0)<32||c.codePointAt(0)===127))return null;
     decoded.push(part);
   }
   return mount+decoded.join('/');
@@ -111,7 +111,9 @@ try{
   console.log('Loopback file allowlist, traversal rejection, HEAD and range checks passed.');
 }catch(error){server.close();throw error;}
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'decisum-visual-'));
-const chromium=process.env.CHROME_PATH || (process.platform==='win32'?(process.env.ProgramFiles||'C:\\Program Files')+'\\Google\\Chrome\\Application\\chrome.exe':'chromium');
+const chromium=process.env.CHROME_PATH || (process.platform==='win32'
+  ? path.join(process.env.ProgramFiles||String.raw`C:\Program Files`,'Google','Chrome','Application','chrome.exe')
+  : 'chromium');
 // The Windows managed execution host requires no-sandbox for isolated local test profiles.
 // This harness serves only a local tree and intentionally blocks all HTTPS requests.
 const args=['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-extensions','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+profile,'about:blank'];
@@ -125,7 +127,12 @@ const events=new Map(),pending=new Map();let callId=0;
 const pageErrors=[],failedLocal=[],measurements=[];
 async function wait(predicate,description,timeout=30000){
   const until=Date.now()+timeout;
-  while(Date.now()<until){if(await predicate())return;await delay(120);}
+  while(Date.now()<until){
+    if(await predicate()){
+      return;
+    }
+    await delay(120);
+  }
   throw new Error('Timed out: '+description);
 }
 function call(method,params={}){
@@ -179,11 +186,11 @@ async function switchTheme(theme){
   await settle();
 }
 async function measure(route,width,theme){
-  const m=await evaluate(`(()=>{
+  const m=await evaluate(String.raw`(()=>{
     const box=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
     const center=s=>{const r=box(s);return r?+(r.left+r.width/2-innerWidth/2).toFixed(2):null};
     const header=box('header.press'),main=box('#main-content');
-    const images=Array.from(document.querySelectorAll('#main-content img')).filter(i=>/\\.(jpg|jpeg|png|webp)(\\?|$)/i.test(i.getAttribute('src')||'')).map(i=>{const r=i.getBoundingClientRect();return {path:i.getAttribute('src'),naturalWidth:i.naturalWidth,width:r.width,height:r.height,top:r.top,bottom:r.bottom,alt:i.getAttribute('alt')}}).filter(i=>i.width&&i.height);
+    const images=Array.from(document.querySelectorAll('#main-content img')).filter(i=>/\.(jpg|jpeg|png|webp)(\?|$)/i.test(i.getAttribute('src')||'')).map(i=>{const r=i.getBoundingClientRect();return {path:i.getAttribute('src'),naturalWidth:i.naturalWidth,width:r.width,height:r.height,top:r.top,bottom:r.bottom,alt:i.getAttribute('alt')}}).filter(i=>i.width&&i.height);
     const nav=box('.press-nav'),rosette=box('.press-nav img');
     const textExtent=e=>{const tree=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n,tops=[],bottoms=[];while(n=tree.nextNode()){const parent=n.parentElement;if(!n.textContent.trim()||!parent||parent.closest('.sr-only,.visually-hidden,[aria-hidden="true"],svg')||!parent.getClientRects().length||getComputedStyle(parent).visibility!=='visible')continue;const range=new Range();range.selectNodeContents(n);for(const r of range.getClientRects())if(r.width>1&&r.height>1){tops.push(r.top);bottoms.push(r.bottom)}}if(!tops.length)return null;const top=Math.min(...tops),bottom=Math.max(...bottoms);return {top,bottom,center:(top+bottom)/2}};
     const visibleText=selector=>Array.from(document.querySelectorAll(selector)).filter(e=>e.getClientRects().length).map(e=>({label:e.textContent.trim(),...textExtent(e)})).filter(e=>e.bottom!==undefined);
@@ -192,7 +199,15 @@ async function measure(route,width,theme){
     const heroImage=document.querySelector('.hero-photo img');
     return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,word:center('.press-name img'),ornament:center('.press-nav img'),edge:main&&header?main.left-header.left:null,header,main,nav,rosette,upperRule:box('.press-top')?.bottom,baselines,upper,images,h1:document.querySelectorAll('#main-content h1').length,hero:box('.archive-hero'),heroImage:heroImage?{naturalWidth:heroImage.naturalWidth,alt:heroImage.alt,bounds:box('.hero-photo img')}:null,heroTitle:box('.hero-copy h1'),heroAction:box('.hero-actions [data-action="global-search"]')};
   })()`);
-  const diagnostic={route,width,theme,...m};measurements.push(diagnostic);
+  const diagnostic={route,width,theme,...m};
+  measurements.push(diagnostic);
+  assertHeaderGeometry(m,route,width);
+  if(route==='home'){
+    await assertHomeGeometry(m,width);
+  }
+  return diagnostic;
+}
+function assertHeaderGeometry(m,route,width){
   assert.equal(m.viewport,width,`${route} ${width}px effective viewport`);
   assert(m.documentWidth<=width+1,`${route} ${width}px horizontal overflow: ${m.documentWidth}`);
   assert(m.word!==null && Math.abs(m.word)<=1,`${route} ${width}px wordmark center offset ${m.word}`);
@@ -210,23 +225,31 @@ async function measure(route,width,theme){
     }
   }
   if(width>=1120&&m.upper.length){const distance=m.upperRule-Math.max(...m.upper.map(l=>l.bottom));assert(spread(m.upper)<=3.5,`${route} ${width}px masthead utilities have mismatched baselines: ${JSON.stringify(m.upper)}`);assert(distance>=0&&distance<=18,`${route} ${width}px utilities not anchored near rule: ${distance}`);}
-  if(route==='home'){
-    assert.equal(m.h1,1,'Home should have exactly one main heading');
-    assert(m.hero&&m.heroTitle&&m.heroAction,'Home must have an identifiable discovery hero, heading and search action');
-    assert(m.images.length>=2,'Home must contain the exterior and courtroom photographs');
-    for(const image of m.images.filter(i=>i.top<(width<=768?812:870)&&i.bottom>0)){
-      assert(image.naturalWidth>0,'Illustration failed to load: '+image.path);
-      assert(image.alt!==null,'Illustration is missing alt text: '+image.path);
-    }
-    assert(m.heroImage?.naturalWidth>0&&m.heroImage.alt&&m.heroImage.bounds.width>=190&&m.heroImage.bounds.height>=120,'Hero exterior must load with meaningful size and alt text');
-    assert(m.heroImage.bounds.top<(width<=768?812:870),'Hero photograph should appear within the initial viewport');
-    assert(await visible('.court-story--opinion .read-lead') && await visible('.court-story--argument [data-action="listen"]') && await visible('.edition-desk'),'Opinion, argument, and activity actions must remain available');
+}
+async function assertHomeGeometry(m,width){
+  const initialHeight=width<=768?812:870;
+  assert.equal(m.h1,1,'Home should have exactly one main heading');
+  assert(m.hero&&m.heroTitle&&m.heroAction,'Home must have an identifiable discovery hero, heading and search action');
+  assert(m.images.length>=2,'Home must contain the exterior and courtroom photographs');
+  for(const image of m.images.filter(i=>i.top<initialHeight&&i.bottom>0)){
+    assert(image.naturalWidth>0,'Illustration failed to load: '+image.path);
+    assert(image.alt!==null,'Illustration is missing alt text: '+image.path);
   }
-  return diagnostic;
+  assert(m.heroImage?.naturalWidth>0&&m.heroImage.alt&&m.heroImage.bounds.width>=190&&m.heroImage.bounds.height>=120,'Hero exterior must load with meaningful size and alt text');
+  assert(m.heroImage.bounds.top<initialHeight,'Hero photograph should appear within the initial viewport');
+  assert(await visible('.court-story--opinion .read-lead') && await visible('.court-story--argument [data-action="listen"]') && await visible('.edition-desk'),'Opinion, argument, and activity actions must remain available');
 }
 try{
   const portFile=path.join(profile,'DevToolsActivePort');
-  await wait(()=>{if(launchError)throw launchError;if(browser.exitCode!==null)throw new Error('Chrome exited: '+browserError);return fs.existsSync(portFile);},'Chrome DevTools endpoint',15000);
+  await wait(()=>{
+    if(launchError){
+      throw launchError;
+    }
+    if(browser.exitCode!==null){
+      throw new Error('Chrome exited: '+browserError);
+    }
+    return fs.existsSync(portFile);
+  },'Chrome DevTools endpoint',15000);
   const port=fs.readFileSync(portFile,'utf8').split(/\r?\n/)[0];
   const tabs=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const tab=tabs.find(t=>t.type==='page');assert(tab,'No Chrome page target');
@@ -236,7 +259,12 @@ try{
     const response=JSON.parse(event.data);
     if(response.id&&pending.has(response.id)){
       const p=pending.get(response.id);pending.delete(response.id);
-      if(response.error)p.reject(new Error(response.error.message));else p.resolve(response.result);return;
+      if(response.error){
+        p.reject(new Error(response.error.message));
+      }else{
+        p.resolve(response.result);
+      }
+      return;
     }
     if(response.method)for(const listener of events.get(response.method)||[])listener(response.params);
   });
