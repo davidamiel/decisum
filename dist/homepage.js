@@ -74,7 +74,8 @@ export function renderFeature(kind,items,index=0){
  const doc=opinion && c.documents.find(d=>d.category==='Decision' && d.textPath);
  const label=opinion?'opinion':'oral argument';
  const heading=opinion?'h1':'h2';
- const description=opinion?c.decision.holding.split(/(?<=\.)\s+/).slice(0,2).join(' '):c.text;
+ // Keep spaced citations such as 52 U. S. C. together in the opinion preview.
+ const description=opinion?c.decision.holding.split(/(?<=[a-z]{2}\.)\s+(?=[A-Z][a-z])/).slice(0,2).join(' '):c.text;
  return `<div class="feature-meta">
    <div class="dateline"><span>${opinion?'Opinion':'Oral argument'}</span>${stamp(opinion?c.decided:c.argued,true)}</div>
    ${items.length>1?`<div class="issue-cycle">

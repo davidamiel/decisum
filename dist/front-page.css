@@ -21,7 +21,7 @@
 .issue-cycle button:first-child svg{transform:rotate(180deg)}
 .edition .court-story p{margin:12px 0 18px;font:400 clamp(17px,1.4vw,19px)/1.5 var(--serif)}
 #app .edition .court-story :is(.read-lead,[data-action=listen]){
- background:var(--accent);color:var(--on-accent);border-radius:3px;padding:10px 16px;font:600 16px/1.3 var(--sans);margin-top:auto
+ background:var(--accent);color:var(--on-accent);border-radius:3px;padding:10px 16px;font:600 16px/1.3 var(--sans);order:2
 }
 #app .edition .court-story :is(.read-lead,[data-action=listen]):hover{background:var(--ink);color:var(--paper)}
 #app .edition .issue-cycle button:hover{color:var(--gold)}
@@ -39,6 +39,7 @@
 @media(min-width:701px){
  #app>.main.edition{grid-template-rows:auto auto}
  .court-story{grid-row:1;align-self:stretch}
+ .court-story [data-feature]::after{content:"";flex:1;max-height:2.5rem;order:1}
  .edition .edition-desk{grid-column:3;grid-row:1/3}
 }
 @media(min-width:701px) and (max-width:1010px){
