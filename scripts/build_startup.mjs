@@ -33,9 +33,9 @@ for (const name of fs.readdirSync(directory)) {
   if (name.endsWith('.json') && !written.has(name)) fs.unlinkSync(path.join(directory, name));
 }
 const catalog = read('catalog'), term = read('current-term');
-const home = homeContent({cases: [...catalog.cases, ...term.cases], term, profiles: read('profiles'), issues: read('case-issues'), areas: read('current-areas'), photo: read('court-photo')});
+const home = homeContent({cases: [...catalog.cases, ...term.cases], term, issues: read('case-issues'), photo: read('court-photo'), courtroom: read('collection-photo')});
 const index = path.join(root, 'index.html');
 const html = fs.readFileSync(index, 'utf8');
-const initial = '<!-- HOME_START -->' + publicHeader() + renderHome(home) + '<!-- HOME_END -->';
+const initial = '<!-- HOME_START -->' + publicHeader({asOf: home.asOf}) + renderHome(home) + '<!-- HOME_END -->';
 fs.writeFileSync(index, html.replace(/<!-- HOME_START -->[\s\S]*?<!-- HOME_END -->/, initial));
 console.log('Built static homepage and ' + written.size + ' independently loadable reader assets.');

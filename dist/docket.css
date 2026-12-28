@@ -7,16 +7,16 @@
 .docket-page .docket-heading { justify-content:space-between; }
 .main.library-page.docket-page > header.collection-title {
   color:var(--ink); background:none; border:0; border-radius:0; padding-inline:0;
-  min-height:0; height:auto; box-shadow:none; margin-inline:0; margin-block-end:16px;
+  min-height:0; height:auto; box-shadow:none; margin:0 0 16px; display:flex; justify-content:space-between; align-items:center;
 }
 .main.library-page.docket-page > header.collection-title::after { content:none; }
-.main.library-page.docket-page > header.collection-title h1 { margin:0; padding:0; color:var(--ink); text-shadow:none; }
+.main.library-page.docket-page > header.collection-title h1 { margin:0; padding:0; color:var(--ink); text-shadow:none; font:500 clamp(2rem,3.3vw,3rem)/1.12 var(--serif); letter-spacing:-.035em; }
 .docket-page .docket-heading>* { min-width:0; max-width:100%; }
 .docket-page .docket-heading>div { flex:1 1 18rem; }
 .docket-page .docket-heading :is(h2,h3) { margin:0; }
-.docket-page .docket-sections { border-block:1px solid var(--docket-rule); gap:0 24px; }
-.docket-page .docket-sections button { border-radius:0; border:0; border-block-end:2px solid transparent; padding:8px 0; white-space:normal; }
-.docket-page .docket-sections button[aria-current] { color:var(--accent,#531e1d); border-color:currentColor; font-weight:650; }
+.docket-page .docket-sections {gap:0 6px}
+.docket-page .docket-sections button { border-radius:3px; border:0; padding:8px 10px; white-space:normal; }
+.docket-page .docket-sections button[aria-current] { color:var(--accent,#531e1d); background:var(--surface); font-weight:650; }
 .docket-page :is(button,summary),.account-dialog :is(button,input) { min-height:40px; }
 .docket-page summary { cursor:pointer; padding-block:10px; }
 .docket-page .docket-shortcuts { align-items:baseline; gap:0 16px; }
@@ -39,7 +39,7 @@
 .docket-page .docket-new small { color:var(--accent,#531e1d); font-weight:600; }
 .docket-page .docket-latest { margin-block-start:8px; }
 .docket-page .docket-latest time { margin-inline-end:8px; }
-.docket-page .docket-event { color:var(--ink); line-height:1.6; text-decoration:underline; text-underline-offset:3px; }
+.docket-page .docket-event { color:var(--accent); line-height:1.6; text-decoration:none; }
 .docket-page .docket-event svg { width:15px; height:15px; vertical-align:-2px; }
 .docket-page .docket-filters { margin-block:16px; align-items:end; }
 .docket-page .docket-filters label { display:grid; gap:4px; min-width:0; max-width:100%; }
@@ -51,8 +51,20 @@
 .docket-page .annotation-context { display:grid; gap:4px; }
 .docket-page .annotation-open,.docket-resume span { color:var(--accent,#531e1d); }
 .docket-badge:not([hidden]) { display:inline-flex; margin-inline-start:.3em; min-width:1.4em; min-height:1.4em; padding:0 .3em; align-items:center; justify-content:center; border-radius:1em; color:var(--paper); background:var(--accent,#531e1d); font:600 .78rem/1.25 var(--sans,system-ui); }
-button.follow-case { flex-shrink:0; display:inline-flex; align-items:center; gap:6px; min-height:40px; }
-button.follow-case[aria-pressed=true] { color:var(--paper); background:var(--accent,#531e1d); border-color:var(--accent,#531e1d); }
+#app > .main button.follow-case {
+  display:inline-flex; align-items:center; justify-content:flex-start; min-height:40px; flex:none; gap:6px;
+  color:var(--accent); border:0; padding:0; background:none; font:600 .9375rem/1.25 var(--sans); white-space:nowrap;
+}
+#app > .main button.follow-case svg {width:17px; height:17px; flex:none}
+#app > .main button.follow-case[aria-pressed=true] {color:var(--ink)}
+#app > .main button.follow-case:hover {text-decoration:none; color:var(--gold)}
+.docket-page .docket-guest {display:flex; flex-wrap:wrap; gap:var(--step); margin-top:24px}
+.docket-page .docket-guest section {flex:1 1 20rem; max-width:56ch}
+.docket-page .docket-guest p {line-height:1.55; margin:12px 0 18px}
+.docket-page .docket-guest button:not(.primary) {display:flex; align-items:start; text-align:left; gap:10px; padding:10px 0}
+.docket-guest button svg {flex:none; width:18px; margin-top:2px}
+.docket-guest button b {display:block; color:var(--accent)}
+#app .docket-guest button.primary {background:var(--accent); color:var(--on-accent); padding:9px 16px; border-radius:3px}
 dialog.account-dialog {
   color:var(--ink); background:var(--paper); border:1px solid var(--docket-rule); border-radius:4px;
   width:min(26rem,calc(100vw - 24px)); max-height:calc(100dvh - 32px); overflow:auto; padding:clamp(16px,4vw,28px);
@@ -89,8 +101,8 @@ dialog.account-dialog .account-feedback:empty { margin:0; min-height:0; }
 .docket-page .library-annotation .annotation-open { font:500 .94rem/1.4 var(--sans,system-ui); }
 .docket-page .library-annotation .annotation-open svg { width:16px; height:16px; vertical-align:-3px; }
 @media(max-width:600px) {
-  .docket-page .docket-sections { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
-  .docket-page .docket-sections button { font-size:.94rem; text-align:left; justify-content:flex-start; min-height:44px; }
+  .docket-page .docket-sections { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 6px; }
+  .docket-page .docket-sections button { font-size:.94rem; text-align:left; justify-content:flex-start; min-height:44px; padding-inline:6px; }
   .docket-page .docket-heading { gap:8px 16px; }
   .docket-page .docket-heading>div { flex-basis:100%; }
   .docket-page .docket-filters { gap:10px; }
