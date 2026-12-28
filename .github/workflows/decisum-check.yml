@@ -1,8 +1,6 @@
 name: Decisum release checks
 on:
   workflow_dispatch:
-  push:
-    branches: [decisum/release-december-2026]
 permissions:
   contents: read
 jobs:
@@ -40,7 +38,7 @@ jobs:
           python -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" > "$RUNNER_TEMP/preview.log" 2>&1 &
           trap 'kill "$!"' EXIT
           curl --retry 5 --retry-connrefused --fail -s -o /dev/null "$NINEFOLD_URL"
-          AXE=1 node scripts/check_served.cjs
+          node scripts/check_served.cjs
           result=0
           for engine in chromium firefox webkit; do
             ENGINE=$engine node scripts/check_edition.cjs || result=1

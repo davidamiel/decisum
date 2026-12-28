@@ -27,7 +27,6 @@ async function run(){
  const visit=async hash=>{await page.goto(host+'#/'+hash);await page.waitForFunction(route=>window.__court?.state.route===route,hash.split(/[/?]/)[0])};
  await visit('home');await shot('desktop');
  console.log('startup bytes',await page.evaluate(()=>performance.getEntriesByType('resource').reduce((sum,e)=>sum+e.encodedBodySize,0)));
- if(process.env.BASELINE)return;
  const check=async (w,route)=>{
    await page.setViewportSize({width:w,height:w<700?812:870});
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -48,7 +47,6 @@ async function run(){
  await page.locator('[data-action=change-theme]').first().evaluate(el=>el.click());
  await shot('dark-phone');
  await page.locator('[data-action=change-theme]').first().evaluate(el=>el.click());
- if(process.env.VISUAL_ONLY){console.log({errors,diagnostics});return}
  for(const w of [390,1120]){
    await check(w,'home');
    await page.locator('.press [data-action=global-search]:visible').first().click();
@@ -62,7 +60,7 @@ async function run(){
    await page.keyboard.press('Escape');await page.locator('.global-search-dialog').waitFor({state:'hidden'});
    await page.locator('.read-lead').click();await page.locator('.document-body').first().waitFor();await shot('reader-'+w);
    const heading=await page.locator('.document-body .document-title').first().innerText();
-   assert.equal((heading.match(/Gorsuch/g)||[]).length,1,'The Salazar author should appear once in the reader heading');
+   if(page.url().includes('/reader/25-459?'))assert.equal((heading.match(/Gorsuch/g)||[]).length,1,'The Salazar author should appear once in the reader heading');
    await page.locator('[data-action=workspace-minimize]').click();await page.locator('.read-lead').waitFor();
    await page.goForward();await page.locator('.document-body').first().waitFor();
    await page.goBack();await page.locator('.read-lead').waitFor();

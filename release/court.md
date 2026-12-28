@@ -52,8 +52,9 @@ python scripts/refresh_court.py --discover --docket 25-459 > discovery.json
 python scripts/refresh_court.py --dry-run
 python scripts/refresh_court.py --check-media > audio.json
 python scripts/refresh_court.py --download primary --dry-run > primary.json
-python scripts/check_primary_import.py
-python scripts/check_primary_import.py --filings
+python scripts/refresh_court.py --download all --dry-run
+# After reviewing the plan and dry run
+python scripts/refresh_court.py --download all --write
 python scripts/refresh_court.py --local --dry-run
 python scripts/refresh_court.py --local --write
 python scripts/refresh_court.py --dry-run
@@ -66,10 +67,10 @@ node scripts/check_argument_timing.mjs
 
 Review candidate links, publication revisions, page counts, dispositions, consolidations and changes in captions directly at the Court. Copy the dated JSON in `scripts/court_updates` for the next review and use `--plan YYYY-MM-DD.json`. Retain prior records and provide only reviewed changes. The default plan targets OT26. A new term requires an explicit archive and current-term switch. Review term boundaries before changing that target.
 
-The release helper defaults to the ten reviewed primary sources. Its `--filings` mode retrieves only remaining approved DocketPDF links from this review. It checks page counts and hashes, retains source links for failed or deferred files, and reserves room for index growth within a cumulative 225 MB limit. It runs the importer, order and term-reader checks before reporting success. A partial run lists each failure and reports the new records, paths and byte count. If all attempted downloads fail the helper exits with status 2. Repeating it retries only the remaining links.
+The `primary` option retrieves the reviewed Court publications and transcripts. The `all` option includes the docket filings in the plan. Repeating an import skips material already bundled. Failed sources remain available as links. Review the download report and verify the packaged size before release.
 
 For local PDFs, place original filenames in `scripts/cache/originals` and pass `--local`. Check the dry-run report, expected page counts and source versions before adding `--write`. Only files in scripts/court_updates can be selected. Cache and original directories are fixed, and reports go to standard output. The updater uses a fixed Court HTTPS origin, conditional requests, a minimum one-second interval, bounded retries, atomic file replacement, length and format checks, SHA-256 digests and the existing IDs for previously published URLs and SHA-256 suffixes for new URLs. Inspect the generated diff and size before packaging. On a failed download the importer leaves the last bundled document in place, reports the failed URL and exits nonzero. Candidate links never imply an outcome. Changed recordings require a separate alignment review.
 
 ## Test record
 
-Baseline and updated order inventory and reader checks passed against editable sources. After both imports the reader verified 1,527 OT26 core materials, 3,503 OT25 core materials and 898 precedent readers. The emergency docket and 19-record timing checks passed. All six importer tests passed, including a repeat run with zero changed files, malformed inputs, retry/cache behavior, a real bundled order, the revised Salazar PDF, its three section boundaries and two existing MP3s. A self-guided Chrome check of seven case routes and Orders at 390 and 1120 pixels found no horizontal overflow. It identified a combined brief/appendix filed in 26A855 under the wrong category. The corrected row appeared under Application & Responses on retest. Both Salazar opinion cards opened their respective texts at both widths. This exercise used the local source app with authentication calls blocked. It does not establish production, network or account behavior.
+Baseline and updated order inventory and reader checks passed against editable sources. After both imports the reader verified 1,527 OT26 core materials, 3,503 OT25 core materials and 898 precedent readers. The emergency docket and 19-record timing checks passed. All eight importer tests passed, including output boundaries, redirect handling, a repeat run with zero changed files, malformed inputs, retry/cache behavior, a real bundled order, the revised Salazar PDF, its three section boundaries and two existing MP3s. A self-guided Chrome check of seven case routes and Orders at 390 and 1120 pixels found no horizontal overflow. It identified a combined brief/appendix filed in 26A855 under the wrong category. The corrected row appeared under Application & Responses on retest. Both Salazar opinion cards opened their respective texts at both widths. This exercise used the local source app with authentication calls blocked. It does not establish production, network or account behavior.

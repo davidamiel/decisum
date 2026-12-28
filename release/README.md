@@ -4,14 +4,14 @@ This release keeps the Pages path, Firebase project, providers, Firestore rules 
 
 ## Review evidence
 
-- [Research and navigation decisions](research.md) · [Court sources, before/after coverage, known gaps and refresh commands](court.md)
+- [Research and navigation decisions](https://github.com/davidamiel/ninefold/blob/0046e168069c86f9a37c5811a62c34bd6bee55d9/release/research.md) · [Court sources, before/after coverage, known gaps and refresh commands](court.md)
 - [Collection](collection.md) · [Reader](reader.md) · [Audio, playback QA and alignment](listener.md) · [My Docket and privacy](account.md)
-- [Previous edition](screens/previous.png) · [New 1120 px](screens/desktop.png) · [Phone](screens/home-390.png) · [Dark](screens/dark-phone.png) · [All screenshots](screens)
+- [Previous edition](https://github.com/davidamiel/ninefold/blob/0046e168069c86f9a37c5811a62c34bd6bee55d9/release/screens/previous.png) · [New 1120 px](https://github.com/davidamiel/ninefold/blob/0046e168069c86f9a37c5811a62c34bd6bee55d9/release/screens/desktop.png) · [Phone](https://github.com/davidamiel/ninefold/blob/0046e168069c86f9a37c5811a62c34bd6bee55d9/release/screens/home-390.png) · [Dark](https://github.com/davidamiel/ninefold/blob/0046e168069c86f9a37c5811a62c34bd6bee55d9/release/screens/dark-phone.png) · [All screenshots](https://github.com/davidamiel/ninefold/tree/0046e168069c86f9a37c5811a62c34bd6bee55d9/release/screens)
 - [Baseline validation](https://github.com/davidamiel/ninefold/actions/runs/52320439693) · [Primary sources](https://github.com/davidamiel/ninefold/actions/runs/52321643731) · [Filings](https://github.com/davidamiel/ninefold/actions/runs/52322762831) · [Audio review](https://github.com/davidamiel/ninefold/actions/runs/52324740673)
 
 [Release discussion and checks](https://github.com/davidamiel/ninefold/pull/37) · [Pages publishing history](https://github.com/davidamiel/ninefold/actions/workflows/pages.yml)
 
-The screenshots show self-guided development and review runs. Personal examples come from a local SDK substitute. The player screenshot uses a media fixture. The served-site test separately exercises real recordings. These are browser tests with simulated devices. No production identity was used to test OAuth, email delivery, password reset, live Firestore reconciliation or administrator publishing.
+The screenshot and research links point to the reviewed PR snapshot. These files stay out of the maintained tree. The screenshots show self-guided development and review runs. Personal examples come from a local SDK substitute. The player screenshot uses a media fixture. The served-site test separately exercises real recordings. These are browser tests with simulated devices. No production identity was used to test OAuth, email delivery, password reset, live Firestore reconciliation or administrator publishing.
 
 ## Layout and first visit
 
