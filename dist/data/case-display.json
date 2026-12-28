@@ -541,7 +541,7 @@
   "26A308": {
     "docketType": "application",
     "questions": [],
-    "reporterCitation": null,
+    "reporterCitation": "609 U.S. 1087",
     "publicationMarker": "609/2",
     "outcomeLabel": "Stay granted",
     "outcomeSourceUrl": "https://www.supremecourt.gov/opinions/slipopinion/25",
@@ -550,7 +550,8 @@
     "beneficiaryText": "Interim relief for applicant",
     "prevailingPartyRole": null,
     "beneficiarySourceUrl": "https://www.supremecourt.gov/opinions/25pdf/26a308_pok0.pdf",
-    "beneficiaryBasis": "The Court grants the Government’s application to stay the District Court’s order—which set aside and vacated the Government’s modified Systematic Alien Verification for Entitlements (SAVE) program and its related notices—pending the disposition of appeal to the United States Court of Appeals for the District of Columbia and disposition of a petition for a writ of certiorari, if such a writ is timely sought."
+    "beneficiaryBasis": "The Court grants the Government’s application to stay the District Court’s order—which set aside and vacated the Government’s modified Systematic Alien Verification for Entitlements (SAVE) program and its related notices—pending the disposition of appeal to the United States Court of Appeals for the District of Columbia and disposition of a petition for a writ of certiorari, if such a writ is timely sought.",
+    "latestPublicationUrl": "https://www.supremecourt.gov/opinions/25pdf/609us2r72_1bn2.pdf"
   },
   "24-413": {
     "docketType": "merits",
@@ -1754,7 +1755,7 @@
   "26A388": {
     "docketType": "application",
     "questions": [],
-    "reporterCitation": null,
+    "reporterCitation": "609 U.S. 1106",
     "publicationMarker": "609/2",
     "outcomeLabel": "Stay granted",
     "outcomeSourceUrl": "https://www.supremecourt.gov/opinions/slipopinion/25",
@@ -1763,7 +1764,8 @@
     "beneficiaryText": "Interim relief for applicant",
     "prevailingPartyRole": null,
     "beneficiarySourceUrl": "https://www.supremecourt.gov/opinions/25pdf/26a388_q86b.pdf",
-    "beneficiaryBasis": "The Court grants the application for stay, and the prior stay entered by this Court on September 10, 2026, likewise remains in effect pending any further order of this Court lifting that stay. The District Court and Court of Appeals should not enjoin or otherwise prohibit the use of the 2022 map in the 2026 congressional election in Missouri; the District Court and Court of Appeals should not order or otherwise require Missouri to use the 2025 map in the 2026 congressional election in Missouri."
+    "beneficiaryBasis": "The Court grants the application for stay, and the prior stay entered by this Court on September 10, 2026, likewise remains in effect pending any further order of this Court lifting that stay. The District Court and Court of Appeals should not enjoin or otherwise prohibit the use of the 2022 map in the 2026 congressional election in Missouri; the District Court and Court of Appeals should not order or otherwise require Missouri to use the 2025 map in the 2026 congressional election in Missouri.",
+    "latestPublicationUrl": "https://www.supremecourt.gov/opinions/25pdf/609us2r73_k5fm.pdf"
   },
   "24-7351": {
     "docketType": "merits",
@@ -2099,7 +2101,7 @@
         "stage": "Certiorari"
       }
     ],
-    "reporterCitation": null,
+    "reporterCitation": "609 U.S. 719",
     "publicationMarker": "609/2",
     "outcomeLabel": "Affirmed",
     "outcomeDetail": "The lower-court judgment was affirmed.",
@@ -2107,7 +2109,8 @@
     "beneficiaryText": "Judgment for respondent",
     "prevailingPartyRole": "respondent",
     "beneficiarySourceUrl": "https://www.supremecourt.gov/opinions/25pdf/25-365_new_5if6.pdf",
-    "beneficiaryBasis": "Children born in the United States to parents unlawfully or temporarily present are “subject to the jurisdiction” of the United States and are citizens at birth under the Fourteenth Amendment’s Citizenship Clause."
+    "beneficiaryBasis": "Children born in the United States to parents unlawfully or temporarily present are “subject to the jurisdiction” of the United States and are citizens at birth under the Fourteenth Amendment’s Citizenship Clause.",
+    "latestPublicationUrl": "https://www.supremecourt.gov/opinions/25pdf/609us2r66_o7kq.pdf"
   },
   "26A124": {
     "docketType": "application",
@@ -2550,6 +2553,16 @@
     "outcomeDetail": "The Court stayed the injunction blocking border construction in the Big Bend Sector pending a timely petition for certiorari and its disposition. The Court concluded that the Government was exceedingly likely to prevail on its argument that the District Court lacked jurisdiction over the statutory major-questions claim. Justice Jackson would deny the stay.",
     "outcomeSourceUrl": "https://www.supremecourt.gov/opinions/26pdf/26a560_onkq.pdf",
     "beneficiaryText": "Stay granted to the applicants",
-    "beneficiarySourceUrl": "https://www.supremecourt.gov/opinions/26pdf/26a560_onkq.pdf"
+    "beneficiarySourceUrl": "https://www.supremecourt.gov/opinions/26pdf/26a560_onkq.pdf",
+    "reporterCitation": "610 U.S. 7",
+    "latestPublicationUrl": "https://www.supremecourt.gov/opinions/26pdf/610us1r02_g3bi.pdf"
+  },
+  "26A476": {
+    "reporterCitation": "610 U.S. 1",
+    "latestPublicationUrl": "https://www.supremecourt.gov/opinions/26pdf/610us1r01_gebh.pdf"
+  },
+  "26A477": {
+    "reporterCitation": "610 U.S. 1",
+    "latestPublicationUrl": "https://www.supremecourt.gov/opinions/26pdf/610us1r01_gebh.pdf"
   }
 }

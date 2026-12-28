@@ -1,45 +1,107 @@
-// Shared by the static first response and the interactive homepage.
-const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7M3 12h13"/></svg>';
-const route = (type, id) => '#/' + type + '/' + encodeURIComponent(id);
-
-export function homeContent({cases, term, profiles, issues, areas, photo}) {
-  const events = cases.flatMap(c => [
-    [c.granted, 'Review Granted'], [c.argued, 'Oral Argument'],
-    [c.decided, /\d{2}A-?\d+/i.test(c.docket || '') ? 'Order Issued' : c.status === 'Dismissed' ? 'Dismissed' : 'Decision Issued'],
-  ].filter(([day]) => day && day <= term.asOf).map(([date, label]) => ({date, label, id: c.id, name: c.name})));
-  const seen = new Set();
-  const activity = events.sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name)).filter(event => {
-    if (seen.has(event.id)) return false;
-    seen.add(event.id);
-    return true;
-  }).slice(0, 10);
-  const justices = Object.values(profiles).filter(p => p.type === 'justice' && p.isCurrentJustice).sort((a, b) => {
-    const chief = p => /chief justice/i.test(p.role || '');
-    if (chief(a) !== chief(b)) return chief(a) ? -1 : 1;
-    const joined = p => p.facts?.find(f => f.label === 'Joined the Court')?.value || '9999';
-    return joined(a).localeCompare(joined(b));
-  }).map(p => ({name: p.name, image: p.illustrationPath || p.portraitPath}));
-  const featured = (term.cases || []).filter(c => issues[c.id] && c.status !== 'Dismissed').map(c => ({
-    id: c.id, name: c.name, text: issues[c.id].text, areas: c.areas?.length ? c.areas : areas[c.id]?.areas || [],
-  }));
-  return {term: term.term, photo, activity, justices, featured};
+// Server-free first paint and hydrated navigation share the same markup.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const href = c => '#/case/'+encodeURIComponent(c.id);
+const stamp = (day,long=false) => '<time datetime="'+esc(day)+'">'+new Date(day+'T12:00:00').toLocaleDateString('en-US',{month:long?'long':'short',day:'numeric',...(long?{year:'numeric'}:{})})+'</time>';
+const glyphs = {
+ search:'M21 21l-6-6M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16',
+ theme:'M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11Z',
+ account:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21a8 7 0 0 1 16 0',
+ down:'M6 9l6 6 6-6', next:'M4 12h16m-6-6 6 6-6 6', menu:'M3 5h18M3 12h18M3 19h18',
+ audio:'M3 14v-3a9 9 0 0 1 18 0v3 M3 12h4v8H3z M17 12h4v8h-4z',
+ book:'M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14',
+ bell:'M3 17h18l-2-3V9a7 7 0 0 0-14 0v5l-2 3M10 20q2 3 4 0'
+};
+const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[name]+'"/></svg>';
+export function publicHeader({page='home',user='',badge='',compact=false}={}) {
+ const link=([id,label])=>`<a href="#/${id}" ${page===id?'aria-current="page"':''}>${label}</a>`;
+ const core=[['cases','Cases'],['orders','Orders'],['justices','Justices']];
+ const more=[['applications','Emergency applications'],['advocates','Advocates'],['amici','Amicus briefs'],['areas','Areas of law'],['cases?view=terms','Browse terms'],['about','About Decisum']];
+ const explore=`<details class="explore-menu ${more.some(([id])=>id===page)?'current':''}"><summary>Explore ${icon('down')}</summary><div class="press-sheet">${more.map(link).join('')}</div></details>`;
+ const alerts=`<button data-action="open-alerts">Alerts${badge}</button>`;
+ const docket=link(['library','My Docket']);
+ const account=user?`<details class="account-menu"><summary aria-label="Account">${icon('account')}<span>Account</span></summary><div class="press-sheet"><strong>${esc(user)}</strong>${docket}${alerts}<button data-action="account-signout">Sign out</button></div></details>`:`<button data-action="account-signin">${icon('account')}<span>Sign in</span></button>`;
+ return `<header class="app-header press${compact?' compact':''}">
+ <a class="skip-press" href="#main-content">Skip to content</a>
+ <div class="press-top">
+   <div class="press-start">
+     <details class="mobile-menu"><summary aria-label="Menu">${icon('menu')}<span>Menu</span></summary>
+       <nav class="press-sheet" aria-label="Site menu">${[['home','Home'],...core,...more].map(link).join('')}${docket}${alerts}<button data-action="open-notes">Notes</button><button data-action="change-theme">Switch theme</button></nav>
+     </details>
+     <button data-action="global-search" aria-label="Search">${icon('search')}<span>Search</span></button>
+   </div>
+   <a class="press-name" href="#/home" aria-label="Decisum home"><img src="brand/decisum.svg" width="218" height="44" alt="Decisum"></a>
+   <div class="press-end"><button data-action="change-theme" aria-label="Switch theme" title="Switch theme">${icon('theme')}</button>${account}</div>
+ </div>
+ <nav class="press-nav" aria-label="Main navigation">
+   <div>${core.map(link).join('')}</div><img src="brand/fan.svg" alt="" width="24" height="24">
+   <div>${explore}<button class="phone-search" data-action="global-search">Search</button>${docket}${alerts}</div>
+ </nav>
+ </header>`;
 }
 
-export function renderFeature(items, index = 0) {
-  if (!items.length) return '';
-  const item = items[((index % items.length) + items.length) % items.length];
-  return `<header><h2>Cases This Term</h2><div class="carousel-controls"><button data-action="feature-step" data-value="-1" aria-label="Previous case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7M8 12h13"/></svg></button><button data-action="feature-step" data-value="1" aria-label="Next case">${arrow}</button></div></header><div class="feature-content" aria-live="polite"><span class="feature-topic">${escape(item.areas.join(' · '))}</span><a class="feature-case" href="${route('case', item.id)}">${escape(item.name)}</a><p>${escape(item.text)}</p><a class="feature-open" href="${route('case', item.id)}">Open Case ${arrow}</a></div>`;
+export function homeContent({cases,term,issues,profiles}) {
+ const merits = cases.filter(c=>!c.collectionOnly && c.collection==='Cases for argument');
+ const active = merits.filter(c=>+c.term===+term.term);
+ const orderBy = key => (a,b)=>String(b[key]).localeCompare(String(a[key])) || a.name.localeCompare(b.name);
+ const decisions=merits.filter(c=>c.decided && c.decided<=term.asOf && c.decision?.holding && c.documents.some(d=>d.category==='Decision' && d.textPath)).sort(orderBy('decided'));
+ const lead=decisions[0], opinion=lead?.documents.find(d=>d.category==='Decision'&&d.textPath);
+ const agenda=active.filter(c=>c.scheduledArgument>term.asOf && !c.argued && !c.decided).sort((a,b)=>a.scheduledArgument.localeCompare(b.scheduledArgument)||a.name.localeCompare(b.name));
+ const events=[];
+ for (const c of term.cases) {
+   if(c.id===lead?.id)continue;
+   for(const [date,label] of [[c.decided,/\d+A\d/.test(c.docket)?'Order issued':c.status==='Dismissed'?'Dismissed':'Decision issued'],[c.granted,'Review granted'],[c.argued,'Argument heard']]){
+     if(date && date<=term.asOf)events.push({date,label,c});
+   }
+   const records=[...(c.courtLinks||[]),...c.documents.filter(d=>!d.auxiliary&&d.sourceUrl?.includes('/DocketPDF/')).map(d=>({id:d.id,label:d.title,url:d.sourceUrl,date:d.date,category:d.category}))];
+   for(const link of records)if(link.date && link.date<=term.asOf && !['Decision','Argument','Order'].includes(link.category))
+     events.push({date:link.date,label:link.category==='Amicus'?'Amicus brief':'Filing',c,link});
+ }
+ const seen=new Set();
+ const activity=events.sort((a,b)=>b.date.localeCompare(a.date)||a.c.name.localeCompare(b.c.name)).filter(({c})=>!seen.has(c.id)&&seen.add(c.id)).slice(0,5);
+ const audioSeen=new Set();
+ const featured=active.filter(c=>c.audio?.url && issues[c.id] && c.argued && c.id!==lead?.id).sort(orderBy('argued')).filter(c=>!audioSeen.has(c.audio.url)&&audioSeen.add(c.audio.url)).map(c=>({...c,text:issues[c.id].text}));
+ const terms=[...new Set(merits.map(c=>+c.term))].sort((a,b)=>b-a);
+ const joined=p=>p.facts?.find(f=>f.label==='Joined the Court')?.value||'';
+ const bench=Object.values(profiles).filter(p=>p.type==='justice'&&p.isCurrentJustice).sort((a,b)=>Number(/chief justice/i.test(b.role))-Number(/chief justice/i.test(a.role))||joined(a).localeCompare(joined(b)));
+ return {lead,opinion,activity,featured,agenda,terms,bench,asOf:term.asOf,term:term.term};
 }
 
-export function renderHome(data, index = 0) {
-  const shortDate = day => new Date(day + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
-  return `<main class="main front-page"><section class="front-hero"><div class="front-intro"><h1>The Supreme Court, in Context</h1><p>Read the briefs, hear the arguments, and follow the precedents behind the Court’s decisions.</p><div class="front-actions"><a class="front-primary" href="#/cases?term=${data.term}">Browse October Term ${data.term} ${arrow}</a><a href="#/cases?view=all">Browse All Cases</a></div></div><figure><img src="${escape(data.photo.path || 'images/court-exterior.jpg')}" alt="${escape(data.photo.alt || 'The Supreme Court of the United States')}" fetchpriority="high"></figure></section><div class="front-middle"><section class="front-recent"><header><h2>Recent Court Activity</h2></header><div>${data.activity.map(event => `<a class="front-event" href="${route('case', event.id)}"><time datetime="${event.date}">${shortDate(event.date)}</time><span><small>${escape(event.label)}</small><strong>${escape(event.name)}</strong></span></a>`).join('') || '<p>No recent court events.</p>'}</div></section><section class="front-feature">${renderFeature(data.featured, index)}</section></div><section class="front-court"><header><h2>Current Court</h2><a href="#/justices">View Justices ${arrow}</a></header><div class="current-bench">${data.justices.map(person => `<a class="bench-person" href="${route('profile/justices', person.name)}"><figure class="home-justice-portrait illustrated-portrait"><img src="${escape(person.image)}" alt="${escape(person.name)}" loading="lazy"></figure><span>${escape(person.name)}</span></a>`).join('')}</div></section></main>`;
+export function renderFeature(items,index=0){
+ if(!items.length)return '';
+ const c=items[(index%items.length+items.length)%items.length];
+ return `<header class="section-rule"><h2>Inside an argument</h2><div class="issue-cycle">
+ <button data-action="feature-step" data-value="-1" aria-label="Previous argument">${icon('next')}</button>
+ <button data-action="feature-step" data-value="1" aria-label="Next argument">${icon('next')}</button></div></header>
+ <div class="argument-story" aria-live="polite"><div class="dateline">Heard ${stamp(c.argued,true)}</div>
+ <h3><a href="${href(c)}">${esc(c.name)}</a></h3><p>${esc(c.text)}</p>
+ <button class="press-text" data-value="${esc(c.id)}" data-action="listen">${icon('audio')} Open audio &amp; transcript</button></div>`;
 }
+export function renderHome(data,index=0,personal=''){
+ const {lead:c,opinion:d,activity,agenda,terms,bench}=data;
+ const primary=c?`<article class="opinion-story">
+   <div class="dateline"><span>Opinion of the Court</span> ${stamp(c.decided,true)}</div>
+   <h1><a href="${href(c)}">${esc(c.name)}</a></h1>
+   <p>${esc(c.decision.holding.split(/(?<=\.)\s+/).slice(0,3).join(' '))}</p>
+   <div class="lead-actions"><a class="read-lead" href="#/reader/${encodeURIComponent(c.id)}?doc=${encodeURIComponent(d.id)}">${icon('book')} Read the opinion</a>
+   ${c.audio?.url?`<button data-action="listen" data-value="${esc(c.id)}">${icon('audio')} Listen to argument</button>`:''}</div>
+   <div class="lead-meta"><a href="${href(c)}">Case details ${icon('next')}</a><span>No. ${esc(c.docket)}</span><a href="${href(c)}?section=Merits">Briefs</a></div>
+ </article>`:'<h1>Supreme Court cases</h1>';
+ return `<main class="main edition" id="main-content" tabindex="-1">
+ <div class="edition-index"><span>Supreme Court of the United States</span><span>Updated ${stamp(data.asOf,true)}</span></div>
+ <div id="continue-reading">${personal}</div>
+ <div class="edition-grid">
+ <div class="edition-column">${primary}
+ <section class="front-feature">${renderFeature(data.featured,index)}</section>
+ </div>
+ <aside class="edition-column news" aria-label="Court activity">
+ <section><header class="section-rule"><h2>Latest activity</h2><a href="#/orders">Orders ${icon('next')}</a></header>
+ ${activity.map(({date,label,c,link})=>`<div class="bulletin"><div class="dateline">${stamp(date)} <span>${esc(label)}</span></div><a href="${href(c)}">${esc(c.name)}</a>${link?`<a class="court-filing" ${link.id?'':'target="_blank" rel="noopener noreferrer"'} href="${link.id?'#/reader/'+encodeURIComponent(c.id)+'?doc='+encodeURIComponent(link.id):esc(link.url)}">${esc(link.label)} ${link.id?'→':'↗'}</a>`:''}</div>`).join('')||'<p>No activity in this edition.</p>'}</section>
+ <section><header class="section-rule"><h2>Upcoming arguments</h2></header>
+ ${agenda.slice(0,3).map(c=>`<a class="calendar-item" href="${href(c)}">${stamp(c.scheduledArgument)} <span>${esc(c.name)}</span></a>`).join('')||'<p>No later arguments are listed in this edition.</p>'}</section>
+ </aside></div>
+ <div class="archive-row"><h2>Browse cases</h2>${terms.map(y=>`<a href="#/cases?term=${y}">October Term ${y} ${icon('next')}</a>`).join('')}<a href="#/cases?view=all">All cases ${icon('next')}</a></div>
+ <section class="bench-row"><header class="section-rule"><h2>The justices</h2><a href="#/justices">View the Court ${icon('next')}</a></header>
+ <div>${bench.map(p=>`<a href="#/profile/justices/${encodeURIComponent(p.name)}"><img src="${esc(p.illustrationPath||p.portraitPath)}" loading="lazy" alt="" width="104" height="112">${esc(p.name)}</a>`).join('')}</div></section>
 
-export function publicHeader() {
-  const links = [['home','Home'],['cases','Cases'],['justices','Justices'],['orders','Orders']];
-  const explore = '<details class="explore-menu"><summary><span>Explore</span><svg class="explore-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div>' + [['areas','Areas of Law'],['advocates','Advocates'],['amici','Amici'],['about','About Ninefold']].map(([id, label]) => `<a href="#/${id}">${label}</a>`).join('') + '</div></details>';
-  const navigation = links.map(([id, label]) => `<a href="#/${id}" ${id === 'home' ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('') + explore;
-  return `<header class="app-header boot-header"><a class="brand" href="#/home"><img class="brand-symbol" src="brand/ninefold.svg" alt="">Ninefold</a><nav class="app-nav" aria-label="Main navigation">${navigation}</nav><details class="mobile-menu"><summary aria-label="Main menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav aria-label="Mobile navigation">${navigation}</nav></details><div class="nav-account"><button class="nav-icon" data-action="global-search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-6-6M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16"/></svg></button><button class="nav-icon" data-action="account-signin" aria-label="Sign In / Create Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 22v-3a8 8 0 0 1 16 0v3"/></svg></button></div></header>`;
+ </main>`;
 }

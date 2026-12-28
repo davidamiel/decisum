@@ -14,6 +14,7 @@ async function beginReaderEditor(api){
  draft._basePublishedAt=published?.updatedAt?{seconds:published.updatedAt.seconds,nanoseconds:published.updatedAt.nanoseconds}:null;
  const doc=draft.documents.find(d=>d.id===id);if(!doc)throw Error('This document is no longer in the case.');
  const markup=await api.renderDocument(id);
+ account.checkOwner?.();
  const panel=document.createElement('section');panel.className='reader-editor-panel';panel.dataset.documentId=id;panel.dataset.caseId=draft.caseId;panel.setAttribute('role','region');panel.setAttribute('aria-label','Document editor');
  const scroll=document.createElement('div');scroll.className='editor-paper';panel.append(scroll);document.body.append(panel);
  scroll.innerHTML=markup;let article=scroll.querySelector('.document-body');if(!article){article=document.createElement('article');article.className='document-body';article.dataset.document=id;const title=document.createElement('h1');title.className='document-title';title.textContent=doc.title;const text=document.createElement('span');text.className='page-text';article.append(title,text);scroll.replaceChildren(article);}
@@ -51,6 +52,7 @@ async function beginReaderEditor(api){
  function beforeUnload(e){if(dirty){e.preventDefault();e.returnValue='';}}
  window.addEventListener('beforeunload',beforeUnload);
  function cleanup(){window.removeEventListener('beforeunload',beforeUnload);document.removeEventListener('selectionchange',remember);dock.remove();document.querySelector('[data-action=edit-case]')?.focus();}
+ panel.addEventListener('editor-session-ended',cleanup,{once:true});
  function hideSheet(){sheet.hidden=true;sheet.replaceChildren();panel.classList.remove('has-editor-fields');restoreSelection();}
  function showFields(html,submit){
   sheet.innerHTML='<form>'+html+'<div class="field-actions"><button type="button">Cancel</button><button type="submit">Apply</button></div></form>';
