@@ -155,17 +155,19 @@ class CourtReview(TestCase):
 
     def test_fixed_court_origin(self):
         source = CourtOrigin()
+        def request(url):
+            with source.open(url, {}, 15):
+                self.fail("Unexpected HTTP success")
+
         with mock.patch("refresh_court.HTTPSConnection") as connection:
             with self.assertRaises(ValueError):
-                with source.open("https://example.org/order.pdf", {}, 15):
-                    self.fail("Unexpected origin accepted")
+                request("https://example.org/order.pdf")
             connection.assert_not_called()
             reply = connection.return_value.getresponse.return_value.__enter__.return_value
             reply.status = 302
             reply.headers = {"Location": "https://example.org/"}
             with self.assertRaises(HTTPError):
-                with source.open("https://www.supremecourt.gov/orders/test.pdf", {}, 15):
-                    self.fail("Unexpected redirect accepted")
+                request("https://www.supremecourt.gov/orders/test.pdf")
             connection.assert_called_once_with("www.supremecourt.gov", timeout=15)
             connection.return_value.request.assert_called_once_with("GET", "/orders/test.pdf", headers={})
             connection.return_value.close.assert_called_once()

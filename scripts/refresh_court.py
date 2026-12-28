@@ -28,6 +28,7 @@ CACHE = HERE / "cache" / "court"
 DEFAULT = HERE / "court_updates" / "2026-12-28.json"
 ORIGINALS = HERE / "cache" / "originals"
 JSON_EXT = ".json"
+DATA_PREFIX = "data/"
 MAX_BYTES = 80 * 1024 * 1024
 COURT = "https://www.supremecourt.gov"
 COMPACT = {"current-term", "case-milestones", "current-text-index", "pdf-paths", "opinion-section-overrides"}
@@ -138,6 +139,13 @@ class Fetch:
                 "sha256": sha256(raw).hexdigest()}))
             return raw, result
 
+    @staticmethod
+    def cached_result(key, old, check):
+        body = key.read_bytes()
+        if sha256(body).hexdigest() != old.get("sha256"):
+            raise ValueError("Corrupt cache")
+        return body, check(body)
+
     def request(self, url, check):
         key = self.cache / sha256(checked(url).encode()).hexdigest()
         info = key.with_suffix(JSON_EXT)
@@ -151,10 +159,7 @@ class Fetch:
             except HTTPError as err:
                 with err:
                     if err.code == 304 and key.exists():
-                        body = key.read_bytes()
-                        if sha256(body).hexdigest() != old.get("sha256"):
-                            raise ValueError("Corrupt cache")
-                        return body, check(body)
+                        return self.cached_result(key, old, check)
                     retry_http(err, attempt, self.retries)
             except (TimeoutError, URLError, ConnectionError, HTTPException):
                 if attempt >= self.retries:
@@ -309,11 +314,11 @@ def asset(record, ident, title, raw, pages, writes, data):
     if (data / pdf_path).exists() and sha256((data / pdf_path).read_bytes()).hexdigest() != digest:
         raise ValueError("Refusing to replace an existing document without a reviewed revision")
     writes[pdf_path] = raw
-    meta = {"pageCount": len(pages), "sourceSha256": digest, "pdfPath": "data/" + pdf_path}
+    meta = {"pageCount": len(pages), "sourceSha256": digest, "pdfPath": DATA_PREFIX + pdf_path}
     if any(p["text"].strip() for p in pages):
         payload = {"id": ident, "title": title, "sourceUrl": record["url"], "pages": pages}
         writes[text_path] = encoded(payload, True)
-        meta.update(textPath="data/" + text_path, characterCount=sum(len(p["text"]) for p in pages), extractionStatus="Extracted")
+        meta.update(textPath=DATA_PREFIX + text_path, characterCount=sum(len(p["text"]) for p in pages), extractionStatus="Extracted")
     else:
         meta.update(scanOnly=True, extractionStatus="Scan only")
     return meta
@@ -441,19 +446,22 @@ class _DocumentImport:
                     self.errors[url] = str(err)
         return self.seen[url]
 
+    def verify_existing(self, existing, row, url):
+        if row.get("sha256"):
+            pdf_path, _ = _asset_paths(self.data, existing["id"])
+            if existing["pdfPath"] != DATA_PREFIX + pdf_path:
+                raise ValueError("Invalid path for the existing PDF")
+            raw = (self.data / pdf_path).read_bytes()
+            if row["sha256"] != existing.get("sourceSha256") or sha256(raw).hexdigest() != row["sha256"]:
+                raise ValueError("Unexpected revision for " + url)
+        if row.get("pages") and existing.get("pageCount") and row["pages"] != existing["pageCount"]:
+            raise ValueError("Existing document page count changed for " + url)
+
     def material(self, c, row):
         url = checked(row["url"])
         existing = next((d for d in c["documents"] if d.get("sourceUrl") == url), None)
         if existing:
-            if row.get("sha256"):
-                pdf_path, _ = _asset_paths(self.data, existing["id"])
-                if existing["pdfPath"] != "data/" + pdf_path:
-                    raise ValueError("Invalid path for the existing PDF")
-                raw = (self.data / pdf_path).read_bytes()
-                if row["sha256"] != existing.get("sourceSha256") or sha256(raw).hexdigest() != row["sha256"]:
-                    raise ValueError("Unexpected revision for " + url)
-            if row.get("pages") and existing.get("pageCount") and row["pages"] != existing["pageCount"]:
-                raise ValueError("Existing document page count changed for " + url)
+            self.verify_existing(existing, row, url)
             return existing
         source = self.load(row)
         if not source:
@@ -542,6 +550,10 @@ def _apply_proceedings(plan, cases, term):
             c.update(status=state, result=result, decided=decided)
     for cid in plan["checkedDockets"]:
         cases[cid]["docketCheckedAt"] = checked_at
+    _record_unavailable(plan, cases)
+
+
+def _record_unavailable(plan, cases):
     for cid, unavailable in plan["unavailable"].items():
         group = cases[cid].setdefault("unavailableFilings", [])
         for item in unavailable:
@@ -571,18 +583,22 @@ def _apply_arguments(plan, cases, milestones, documents):
                 a["documentId"] = doc["id"]
 
 
+def _record_amicus(row, c, doc):
+    name = row["label"].removeprefix("Amicus brief of ").removesuffix(" (submitted)")
+    group = next((a for a in c["amici"] if a.get("sourceUrl") == row["url"]), None)
+    if group is None:
+        slug = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
+        group = {"name": name, "id": slug, "documentIds": [], "sourceUrl": row["url"]}
+        c["amici"].append(group)
+    if doc and doc["id"] not in group["documentIds"]:
+        group["documentIds"].append(doc["id"])
+        doc["amiciName"] = name
+
+
 def _apply_filing(row, c, files, documents):
     doc = documents.material(c, row)
     if row["category"] == "Amicus":
-        name = row["label"].removeprefix("Amicus brief of ").removesuffix(" (submitted)")
-        group = next((a for a in c["amici"] if a.get("sourceUrl") == row["url"]), None)
-        if group is None:
-            slug = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
-            group = {"name": name, "id": slug, "documentIds": [], "sourceUrl": row["url"]}
-            c["amici"].append(group)
-        if doc and doc["id"] not in group["documentIds"]:
-            group["documentIds"].append(doc["id"])
-            doc["amiciName"] = name
+        _record_amicus(row, c, doc)
     if row.get("activity"):
         event(c, row["date"], row["activity"], {"label": row["label"], "url": row["url"]})
     if row.get("decision"):

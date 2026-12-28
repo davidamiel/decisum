@@ -6,18 +6,7 @@ const root=path.resolve(__dirname,'..');
 const dist=path.resolve(process.env.NINEFOLD_BUILD_DIR||path.join(root,'dist'));
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const fixture=read('scripts/fixtures/docket-firebase.js')+'\n'+
-  read('src/firebase/client.js').replace(/^import .*$/gm,'')+`
-  const getDocsFromServer=async()=>({docs:[]});
-  const sendPasswordResetEmail=async()=>{window.resetRequested=true};
-  const GoogleAuthProvider=class {};
-  const signInWithPopup=async()=>{window.googleRequested=true;throw Object.assign(Error('Popup closed'),{code:'auth/popup-closed-by-user'})};
-  const signInWithEmailAndPassword=async()=>{
-    testing.signIn('A');
-    for(const name of ['notes','saved','progress'])testing.deliver(name,[]);
-    return {user:authMock.currentUser};
-  };
-  window.mock=testing;
-  setTimeout(()=>{if(!window.delaySession && !authMock.currentUser && testing.session)testing.signIn(null)},0);`;
+  read('src/firebase/client.js').replace(/^import .*$/gm,'')+'\n'+read('scripts/fixtures/docket-auth.js');
 const output=process.env.DOCKET_EVIDENCE;
 const origin='http://127.0.0.1:3199/ninefold/';
 const run=async()=>{
