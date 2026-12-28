@@ -61,6 +61,8 @@ async function run(){
    assert.equal(await page.locator('.global-search-dialog input').inputValue(),'chatr');
    await page.keyboard.press('Escape');await page.locator('.global-search-dialog').waitFor({state:'hidden'});
    await page.locator('.read-lead').click();await page.locator('.document-body').first().waitFor();await shot('reader-'+w);
+   const heading=await page.locator('.document-body .document-title').first().innerText();
+   assert.equal((heading.match(/Gorsuch/g)||[]).length,1,'The Salazar author should appear once in the reader heading');
    await page.locator('[data-action=workspace-minimize]').click();await page.locator('.read-lead').waitFor();
    await page.goForward();await page.locator('.document-body').first().waitFor();
    await page.goBack();await page.locator('.read-lead').waitFor();
