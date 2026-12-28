@@ -89,7 +89,7 @@ export function receipt(positions,event,now=Date.now()) {
   positions[readKey(event.id)]={savedAt:now,key:event.key};
 }
 
-export function docketModel(records,positions,sort='activity') {
+export function docketModel(records,positions,sort='activity',asOf) {
   const entries=[],alerts=[],seen=new Set();
   for (const c of records) {
     if (!c || seen.has(c.id)) continue;
@@ -101,10 +101,11 @@ export function docketModel(records,positions,sort='activity') {
       return pref?.enabled && Array.isArray(pref.baseline) && !pref.baseline.includes(e.id);
     }).map(e=>({...e,name:c.name,read:positions[readKey(e.id)]?.key===e.key}));
     alerts.push(...changes);
-    entries.push({c,prefs,events,unread:changes.filter(e=>!e.read).length});
+    const latestEvent=asOf?events.find(e=>e.date<=asOf):events[0];
+    entries.push({c,prefs,events,latestEvent,unread:changes.filter(e=>!e.read).length});
   }
   const name=(a,b)=>a.c.name.localeCompare(b.c.name);
-  const latest=(a,b)=>(b.events[0]?.date||'').localeCompare(a.events[0]?.date||'') || name(a,b);
+  const latest=(a,b)=>(b.latestEvent?.date||'').localeCompare(a.latestEvent?.date||'') || name(a,b);
   entries.sort(sort==='name'?name:sort==='unread'?(a,b)=>b.unread-a.unread||latest(a,b):latest);
   return {entries,alerts:alerts.sort(newest),unread:alerts.filter(e=>!e.read).length};
 }

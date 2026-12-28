@@ -1,6 +1,6 @@
 import {alertTypes,matchingNotes} from './docket.js';
 
-export const sections={following:'Following',alerts:'Alerts',recent:'Reading & listening',notes:'Notes'};
+export const sections={following:'Saved cases',alerts:'Alerts',recent:'Reading & listening',notes:'Notes'};
 
 export function filteredNotes({state,view,ds,contextCase,noteCard,meaningfulNote}) {
   const matched=matchingNotes(state.notes.filter(meaningfulNote),view,n=>[ds(n.docId)?.title,contextCase(n.docId)?.name].join(' '));
@@ -19,14 +19,14 @@ export function renderDocket(model,context) {
     return `<a class="docket-event" href="${esc(href)}" data-receipt="${e.id}" ${outside?'target="_blank" rel="noopener noreferrer"':''}>${esc(e.label)}${outside?' '+icon('external')+'<span class="sr-only"> (Court website, new tab)</span>':''}</a>`;
   };
   function followed() {
-    if(!entries.length && !state.saved.length)return `<h2>Follow a case</h2><p>Use Follow on a case to keep it here. You can choose which updates appear in Alerts.</p>${button('Browse cases','route','cases','outline')}`;
-    return `<div class="docket-heading"><h2>Followed cases</h2>
+    if(!entries.length && !state.saved.length)return `<h2>No saved cases yet</h2><p>Choose “Add to My Docket” on a case to keep it here. You can choose which updates appear in Alerts.</p>${button('Browse cases','route','cases','outline')}`;
+    return `<div class="docket-heading"><h2>${entries.length} saved ${entries.length===1?'case':'cases'}</h2>
       <label>Sort by <select id="docket-sort">${Object.entries({activity:'Latest activity',name:'Case name',unread:'Most unread'}).map(([id,label])=>`<option value="${id}" ${id===view.sort?'selected':''}>${label}</option>`).join('')}</select></label></div>
-      ${entries.map(({c,events,prefs,unread})=>{
+      ${entries.map(({c,latestEvent,prefs,unread})=>{
         const recent=state.recents.find(id=>ds(id)?.caseId===c.id);
         return `<article class="docket-item">
           <div class="docket-heading"><div><h3>${caseLink(c)}</h3><small>No. ${esc(displayDocket(c.docket))} · October Term ${esc(c.term)}</small></div>${followButton(c)}</div>
-          ${events[0]?`<div class="docket-latest"><time datetime="${events[0].date}">${date(events[0].date)}</time> ${link(events[0])}</div>`:''}
+          ${latestEvent?`<div class="docket-latest"><time datetime="${latestEvent.date}">${date(latestEvent.date)}</time> ${link(latestEvent)}</div>`:''}
           <div class="docket-shortcuts">
             ${unread?button(unread+' unread','open-alerts'):''}
             ${recent?button('Continue reading','open',recent):''}
@@ -48,8 +48,8 @@ export function renderDocket(model,context) {
       ${visible.map(e=>`<article class="docket-item ${e.read?'':'docket-new'}">
         <div class="docket-heading"><small>${!e.read?'Unread · ':''}<time datetime="${e.date}">${date(e.date)}</time> · ${alertTypes[e.kind]}</small>${e.read?'':button('Mark read','read-alert',e.id)}</div>
         <h3>${caseLink(caseMap.get(e.caseId))}</h3>${link(e)}
-      </article>`).join('')||`<p class="docket-empty" role="status">${alerts.length?'You have read all your alerts.':'No new alerts. Choose Alert settings under a followed case to get updates here.'}</p>`}
-      ${button('Manage followed cases','open-docket','','outline')}`;
+      </article>`).join('')||`<p class="docket-empty" role="status">${alerts.length?'You have read all your alerts.':'No new alerts. Choose Alert settings under a saved case to get updates here.'}</p>`}
+      ${button('Manage saved cases','open-docket','','outline')}`;
   }
   function recent() {
     const audio=Object.entries(state.audioProgress).filter(([,p])=>p && !p.completed && p.seconds>0 && (p.kind==='document'?ds(p.docId):caseMap.has(p.caseId))).sort((a,b)=>b[1].savedAt-a[1].savedAt);

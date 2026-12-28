@@ -164,19 +164,17 @@ function restorePositions(target){
 }
 function header(){
  const page=state.route==='profile'?state.profileType:state.route==='case'?(isApplication(getCase())?'applications':'cases'):state.route;
- const markup=publicHeader({page,user:signedIn()?(account.user.displayName||account.user.email||'Account'):'',badge:unreadBadge(),compact:state.route==='reader'});
+ const markup=publicHeader({page:page==='applications'?'orders':page,asOf:currentTerm.asOf,personal:state.route==='reader'?'':personalLinks(),user:signedIn()?(account.user.displayName||account.user.email||'Account'):'',badge:unreadBadge(),compact:state.route==='reader'});
  return markup+(state.route!=='reader'&&(audioCase||documentPlayback)?`<div id="global-playback">${playbackControls()}</div>`:'');
 }
 function personalLinks(){
  const recent=state.recents.map(ds).find(Boolean);
  const audio=Object.entries(state.audioProgress||{}).filter(([,p])=>!p.completed&&p.seconds>0&&(ds(p.docId)||caseMap.has(p.caseId))).sort((a,b)=>b[1].savedAt-a[1].savedAt)[0];
- const actions=[
-  recent && button(icon('file')+'<span>Continue reading · '+esc(contextCase(recent.id)?.name||tabLabel(recent))+'</span>','open',recent.id),
-  audio && button(icon('audio')+'<span>Resume at '+time(audio[1].seconds)+' · '+esc(caseMap.get(audio[1].caseId)?.name||ds(audio[1].docId)?.title||'Audio')+'</span>','resume-listener',audio[0]),
-  state.notes.some(meaningfulNote)&&button(icon('note')+'Notes','open-notes'),
-  state.saved.length&&button(icon('save')+'Following ('+state.saved.length+')','open-docket')
- ].filter(Boolean);
- return actions.length?'<nav aria-label="Pick up where you left off" class="continue-row">'+actions.join('')+'</nav>':'';
+ return [
+  recent && button(icon('file')+'<span><b>Continue reading</b>'+esc(contextCase(recent.id)?.name||tabLabel(recent))+'</span>','open',recent.id),
+  audio && button(icon('audio')+'<span><b>Resume at '+time(audio[1].seconds)+'</b>'+esc(caseMap.get(audio[1].caseId)?.name||ds(audio[1].docId)?.title||'Audio')+'</span>','resume-listener',audio[0]),
+  state.notes.some(meaningfulNote)&&button(icon('note')+'Your notes','open-notes')
+ ].filter(Boolean).join('');
 }
 function toggleTheme(){
  const html=document.documentElement;
@@ -218,16 +216,8 @@ function termYears(emergency=false) {
   return [...new Set(years.filter(y=>Number.isInteger(y)&&y>0))].sort((a,b)=>b-a);
 }
 function sittingForTerm(year){return Number(year)===Number(currentTerm.term)?(currentTerm.sittings||[]).map(s=>({...s,name:s.name.replace(/ Sitting$/,'')+' Sitting'})):termSittings}
-function defaultSitting(year){const sessions=sittingForTerm(year),asOf=currentTerm.asOf||new Date().toISOString().slice(0,10);return (Number(year)===Number(currentTerm.term)?sessions.find(x=>asOf>=x.start&&asOf<=x.end)||sessions.find(x=>x.start>asOf)||sessions.at(-1):sessions[0])?.name||'Awaiting Scheduling'}
-function openTerm(year,explicit=true){state.browseTerm=termYears().includes(Number(year))?Number(year):termYears()[0];state.termExplicit=explicit;state.termChooserOpen=false;state.sitting=defaultSitting(state.browseTerm);state.termView='sittings';state.query='';state.termArea='';state.argumentMonth='';route('cases')}
-function termDropdown(year,emergency=false){return `<select id="term-dropdown" aria-label="October term">${(emergency?['all',...termYears(true)]:termYears()).map(key=>`<option value="${key}" ${String(key)===String(year)?'selected':''}>${key==='all'?'All terms':'October Term '+key}</option>`).join('')}</select>`}
-function termChooser(year,emergency){const bench=termBenches[year]?.names||[];return `<section class="term-chooser ${state.courtExpanded?'court-expanded':''}" aria-label="Term and Court composition">${bench.length?`${button('Justices '+icon('chevron'),'court-toggle','','court-toggle',`aria-expanded="${!!state.courtExpanded}" aria-controls="chooser-bench"`)}<div class="chooser-bench" id="chooser-bench"><div class="archive-bench" aria-label="Justices of October Term ${year}">${bench.map(n=>button(`${portrait(n,'archive-portrait')}<span>${esc(n)}</span>`,'entity','justices|'+n,'bench-person')).join('')}</div></div>`:''}</section>`}
-
-function setTermChooser(open,focus=false) {
-  state.termChooserOpen=open;
-  render();
-  if(focus) app.querySelector(open?'#term-search':'.term-picker')?.focus({preventScroll:true});
-}
+function openTerm(year,explicit=true){state.browseTerm=termYears().includes(Number(year))?Number(year):termYears()[0];state.termExplicit=explicit;state.termView='sittings';state.query='';state.termArea='';state.argumentMonth='';route('cases')}
+function termDropdown(year,emergency=false){return `<select id="term-dropdown">${['all',...termYears(emergency)].map(key=>`<option value="${key}" ${String(key)===String(year)?'selected':''}>${key==='all'?'All terms':'October Term '+key}</option>`).join('')}</select>`}
 function chooseTerm(value) {
   if(state.route==='applications') {
     state.applicationTerm=value==='all'?'all':Number(value);
@@ -236,27 +226,10 @@ function chooseTerm(value) {
     state.termView=value==='all'?'all':'sittings';
     state.termExplicit=value!=='all';
     if(state.termExplicit) state.browseTerm=Number(value);
-    state.termArea='';
-    state.argumentMonth='';
   }
-  setTermChooser(state.route!=='applications'&&state.termView!=='all',false);
-  if(state.route==='applications')app.querySelector('#term-dropdown')?.focus({preventScroll:true});
+  render();
+  app.querySelector('#term-dropdown')?.focus({preventScroll:true});
 }
-document.addEventListener('input',event=>{
-  if(event.target.id!=='term-search') return;
-  const panel=event.target.closest('.term-chooser'),query=event.target.value.trim().toLowerCase();
-  for(const option of panel.querySelectorAll('[data-action="choose-term"]'))
-    option.hidden=!option.textContent.toLowerCase().includes(query);
-  panel.querySelector('.year-empty').hidden=!!panel.querySelector('.year-results button:not([hidden])');
-});
-document.addEventListener('keydown',event=>{
-  if(!state.termChooserOpen||!event.target.closest('.term-picker,.term-chooser')) return;
-  if(event.key==='Escape') {event.preventDefault();setTermChooser(false,true)}
-  if(event.target.id==='term-search'&&['ArrowDown','Enter'].includes(event.key)) {
-    const first=app.querySelector('.year-results button:not([hidden])');
-    if(first) {event.preventDefault();if(event.key==='Enter') first.click();else first.focus()}
-  }
-});
 
 function aboutPage() {
   const portraits = Object.values(profiles).filter(p=>p.portraitPath && p.portraitCredit);
@@ -269,7 +242,7 @@ function aboutPage() {
     <section><h2>Reading the record</h2><p>Briefs present arguments to the Court. Opinions explain the justices’ reasoning. A syllabus summarizes an opinion. Open the official docket for the Court’s complete record and check the source PDF for original formatting or revisions.</p>
       <p>Use Open listener to review a recording before playing it. Narration reads a document aloud and is separate from the Court’s argument recordings. Audio and synchronized speaker timings are available for selected materials.</p>
     </section>
-    <section><h2>My Docket</h2><p>You can read and listen without an account. Sign in to follow cases, choose in-app alerts, save highlights and notes, and sync reading and listening progress. Guest positions stay on this browser when storage is available.</p>
+    <section><h2>My Docket</h2><p>You can read and listen without an account. Sign in to add cases to My Docket, choose in-app alerts, save highlights and notes, and sync reading and listening progress. Guest positions stay on this browser when storage is available.</p>
     <div class="source-links"><a href="#/library">Open My Docket</a><a href="#/justices">Explore the justices</a></div></section>
     <section class="about-credits"><h2>Sources and credits</h2><p>${external(courtPhoto.sourceUrl,'U.S. Supreme Court exterior')} · ${esc(courtPhoto.creator)}, public domain.</p>
     <p>${external(collectionPhoto.sourceUrl,'U.S. Supreme Court courtroom')} · ${esc(collectionPhoto.credit)}.</p><h3>Portraits</h3><ul>${portraits.map(p=>`<li>${p.portraitSourceUrl||p.portraitUrl?external(p.portraitSourceUrl||p.portraitUrl,p.name):esc(p.name)} · ${p.portraitLicenseUrl?esc(p.portraitArtist||p.portraitCredit)+' · '+external(p.portraitLicenseUrl,p.portraitLicense||'License'):esc(p.portraitCredit)}${p.portraitNote?' · '+esc(p.portraitNote):''}</li>`).join('')}</ul>
@@ -278,12 +251,19 @@ function aboutPage() {
     <h3>Oral arguments</h3><p>Argument recordings and transcripts come from the Supreme Court of the United States. Speaker timing for selected arguments comes from ${external('https://www.oyez.org/','Oyez')}.</p></section></main>`;
 }
 
-let featuredCaseIndex = 0;
-function homepageContent(){return homeContent({cases,term:currentTerm,profiles,issues:caseIssues,areas:currentAreas,photo:courtPhoto})}
-function featuredCaseCard(){return renderFeature(homepageContent().featured,featuredCaseIndex)}
+const featuredPositions = {decisions:0,recordings:0};
+function homepageContent(){return homeContent({cases,term:currentTerm,issues:caseIssues,photo:courtPhoto,courtroom:collectionPhoto})}
 
-function ordersNavigation(selected) {
-  return `<nav class="orders-navigation" aria-label="Orders views"><a href="#/orders" ${selected==='orders'?'aria-current="page"':''}>Court orders</a><a href="#/applications" ${selected==='applications'?'aria-current="page"':''}>Emergency applications</a></nav>`;
+function registerCount(total,noun,scope,clearAction) {
+  const range=scope==='all'?'across all terms':'in October Term '+esc(scope);
+  return `<div class="result-count"><p role="status">${total} ${noun}${total===1?'':'s'} ${range}</p>
+    ${total&&clearAction?button('Clear filters',clearAction):''}</div>`;
+}
+function ordersHeading(applications=false) {
+  const title=applications?'Emergency applications':'Court orders';
+  const sibling=applications?'Court orders':'Emergency applications';
+  return `<header class="collection-title"><h1>${title}</h1>
+    <a class="orders-switch" href="#/${applications?'orders':'applications'}">${sibling} ${icon('arrow')}</a></header>`;
 }
 function registerCourtOrders() {
   for(const term of courtOrders.terms||[]) {
@@ -292,43 +272,90 @@ function registerCourtOrders() {
     for(const d of documents)docs.set(d.id,{...d,title:d.title===d.kind?d.kind+' · '+date(d.date):d.title+' · '+date(d.date)});
   }
 }
+function orderEntry(d) {
+  const related=cases.filter(c=>d.dockets.includes(c.docket.replace(/^(\d{2}A)-/,'$1')));
+  let title=d.title||d.kind;
+  if(title===d.kind&&d.kind!=='Order List') {
+    title=related.map(c=>c.name).join('; ')||d.dockets.map(displayDocket).join(', ')||d.kind;
+  }
+  const heading=d.externalOnly?external(d.sourceUrl,title+' · Court PDF'):
+    button(esc(title)+icon('arrow'),'orders-open',d.id,'court-order-title');
+  const links=related.length?`<details class="order-related">
+    <summary>${related.length} related case${related.length===1?'':'s'}<span class="sr-only"> for ${esc(title)}, ${date(d.date)}</span></summary>
+    <ul>${related.map(c=>`<li><a href="#/case/${encodeURIComponent(c.id)}">${esc(c.name)}</a>
+      <small>No. ${esc(displayDocket(c.docket))}</small>${followButton(c)}</li>`).join('')}</ul>
+    </details>`:'';
+  return `<article class="register-line court-order">
+    <div class="register-entry"><h2>${heading}</h2>
+      <div class="order-context">${title===d.kind?'':`<span>${esc(d.kind)}</span>`}${links}</div>
+    </div>
+    <div class="register-meta"><strong><time datetime="${esc(d.date)}">${date(d.date)}</time></strong></div>
+    <div class="order-actions">${d.circuitSourceUrl?external(d.circuitSourceUrl,'By circuit'):''}${d.externalOnly?'':external(d.sourceUrl,'Original PDF')}</div>
+  </article>`;
+}
 function courtOrdersPage() {
   const term=state.ordersTerm||currentTerm.term,query=(state.ordersQuery||'').trim().toLowerCase();
   const pool=[...courtOrders.documents,...(courtOrders.externalDocuments||[])].filter(d=>Number(d.term)===Number(term));
-  const matches=pool.filter(d=>(!state.orderKind||d.kind===state.orderKind)&&[d.title,d.kind,d.searchText,...d.dockets].join(' ').toLowerCase().includes(query))
+  const matchesDocket=docketMatcher(query);
+  const matches=pool.filter(d=>(!state.orderKind||d.kind===state.orderKind)&&
+    (!query||d.dockets.some(matchesDocket)||[d.title,d.kind,d.searchText].join(' ').toLowerCase().includes(query)))
     .sort((a,b)=>(state.ordersSort==='oldest'?a.date.localeCompare(b.date):b.date.localeCompare(a.date))||a.title.localeCompare(b.title)||a.id.localeCompare(b.id));
-  const row=d=>{const related=cases.filter(c=>d.dockets.includes(c.docket.replace(/^(\d{2}A)-/,'$1'))),individual=d.kind!=='Order List',name=individual?(d.title!==d.kind?d.title:related.map(c=>c.name).join('; ')||d.dockets.map(displayDocket).join(', ')):d.title;
-    return `<article class="court-order"><div class="court-order-meta"><time datetime="${esc(d.date)}">${date(d.date)}</time>${d.kind==='Order List'?'':`<span>${esc(d.kind)}</span>`}</div>${d.externalOnly?external(d.sourceUrl,(name||d.kind)+' · Court PDF').replace('class="external"','class="court-order-title external"'):`<button class="court-order-title" data-action="orders-open" data-value="${esc(d.id)}">${esc(name||d.kind)}${icon('arrow')}</button>`}${related.length?`<details class="order-related"><summary>Cases with matching docket numbers</summary><ul>${related.map(c=>`<li><a href="#/case/${encodeURIComponent(c.id)}">${esc(c.name)}</a><small>No. ${esc(displayDocket(c.docket))}</small>${followButton(c)}</li>`).join('')}</ul></details>`:''}<div class="court-order-links">${d.externalOnly?'':external(d.sourceUrl,'Original PDF')}${d.circuitSourceUrl?external(d.circuitSourceUrl,'By circuit'):''}</div></article>`;};
-  const body=courtOrders.error?`<div class="empty" role="status"><h2>Orders could not load</h2>${button('Retry','orders-retry','','outline')}</div>`:matches.length?`<div class="court-order-list">${matches.map(row).join('')}</div>`:`<div class="empty" role="status"><h2>No matching orders</h2>${button('Clear filters','orders-reset','','outline')}</div>`;
-  return `<main class="main term-page emergency-page orders-page"><header class="collection-title"><h1>Orders</h1></header>${ordersNavigation('orders')}<div class="register-controls emergency-filters orders-filters"><label class="emergency-search"><span>Search</span><input id="orders-search" type="search" placeholder="Case, docket, or text" value="${esc(state.ordersQuery||'')}"></label><div class="emergency-filter"><label for="orders-term">Term</label><select id="orders-term">${(courtOrders.terms?.length?courtOrders.terms:[currentTerm.term]).map(t=>`<option value="${t}" ${Number(t)===Number(term)?'selected':''}>October Term ${t}</option>`).join('')}</select></div><div class="emergency-filter"><label for="order-kind">Type</label><select id="order-kind"><option value="">All orders</option>${[...new Set(pool.map(d=>d.kind))].sort().map(k=>`<option value="${esc(k)}" ${state.orderKind===k?'selected':''}>${esc(k)}</option>`).join('')}</select></div><div class="emergency-filter"><label for="orders-sort">Sort</label><select id="orders-sort"><option value="newest">Newest first</option><option value="oldest" ${state.ordersSort==='oldest'?'selected':''}>Oldest first</option></select></div></div><section class="register-scroll" aria-label="Court orders" tabindex="0"><p class="result-count" role="status">${matches.length} ${matches.length===1?'order':'orders'} · October Term ${esc(term)}</p>${body}</section></main>`;
+  const body=courtOrders.error?`<div class="empty" role="status"><h2>Orders could not load</h2>${button('Retry','orders-retry','','outline')}</div>`:
+    matches.length?matches.map(orderEntry).join(''):`<div class="empty" role="status"><h2>No matching orders</h2>${button('Clear filters','orders-reset','','outline')}</div>`;
+  const years=courtOrders.terms?.length?courtOrders.terms:[currentTerm.term];
+  const kinds=[...new Set(pool.map(d=>d.kind))].sort();
+  return `<main class="main term-page orders-page">${ordersHeading()}
+    <div class="register-controls">
+      <label>Search orders<input id="orders-search" type="search" placeholder="Case, docket, or text" value="${esc(state.ordersQuery||'')}"></label>
+      <label>Term<select id="orders-term">${years.map(t=>`<option value="${t}" ${Number(t)===Number(term)?'selected':''}>October Term ${t}</option>`).join('')}</select></label>
+      <label>Type<select id="order-kind"><option value="">All orders</option>${kinds.map(k=>`<option value="${esc(k)}" ${state.orderKind===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
+      <label>Sort<select id="orders-sort"><option value="newest">Newest first</option><option value="oldest" ${state.ordersSort==='oldest'?'selected':''}>Oldest first</option></select></label>
+    </div>
+    <section class="register-scroll" aria-label="Court orders">
+      ${registerCount(matches.length,'order',term,(query||state.orderKind)&&'orders-reset')}${body}
+    </section></main>`;
 }
 function emergencyPage() {
   const scope=state.applicationTerm||currentTerm.term;
   const pool=cases.filter(isApplication).filter(c=>scope==='all'||Number(c.term)===Number(scope)||c.priorTermOrders?.[scope])
     .map(c=>c.priorTermOrders?.[scope]?{...c,...c.priorTermOrders[scope]}:c);
-  const query=state.query.trim().toLowerCase();
+  const query=state.query.trim().toLowerCase(),matchesCase=caseMatcher(query);
   const matches=pool.filter(c=>(!state.applicationOutcome||applicationOutcome(c)===state.applicationOutcome)&&(!state.applicationRelief||applicationRelief(c)===state.applicationRelief)&&
-    [c.name,c.fullName,c.docket,displayDocket(c.docket),applicationRelief(c),...caseAreas(c),caseIssues[c.id]?.text,c.officialSummary].filter(Boolean).join(' ').toLowerCase().includes(query))
+    (matchesCase(c)||[c.fullName,applicationRelief(c),...caseAreas(c),caseIssues[c.id]?.text,c.officialSummary].filter(Boolean).join(' ').toLowerCase().includes(query)))
     .sort(state.applicationSort==='name'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>applicationActivity(b).localeCompare(applicationActivity(a))||a.name.localeCompare(b.name));
   const option=(value,label,selected)=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`;
   const matter=c=>{
-    const events=applicationEvents(c),day=applicationActivity(c),latest=events.filter(e=>e.date===day).map(e=>e.text).join(' ');
-    return `<article class="emergency-matter" data-matter="${esc(c.id)}">
-      <div class="emergency-matter-heading"><div><p class="application-docket">No. ${esc(displayDocket(c.docket))} · ${esc(applicationRelief(c))}</p><h2><a href="#/case/${encodeURIComponent(c.id)}">${esc(c.name)}</a></h2>${caseAreas(c).length?`<p class="application-subject">${esc(caseAreas(c).join(' · '))}</p>`:''}</div><div class="matter-state"><span class="application-outcome ${applicationState(c)}">${esc(applicationOutcome(c))}</span>${followButton(c)}</div></div>
-      ${day?`<div class="application-latest"><time datetime="${esc(day)}">${date(day)}</time>${latest?`<p>${esc(latest)}</p>`:''}</div>`:''}
-      ${events.length?`<details class="emergency-history" data-matter="${esc(c.id)}" ${(state.applicationExpanded||[]).includes(c.id)?'open':''}><summary>Docket activity<span class="sr-only"> for ${esc(c.name)}, No. ${esc(displayDocket(c.docket))}</span></summary><ol>${events.map(e=>`<li><time datetime="${esc(e.date)}">${date(e.date)}</time><p>${esc(e.text)}</p></li>`).join('')}</ol></details>`:''}
+    const events=applicationEvents(c),day=applicationActivity(c);
+    return `<article class="register-line emergency-matter" data-matter="${esc(c.id)}">
+      <div class="register-entry">
+        <h2><a href="#/case/${encodeURIComponent(c.id)}">${esc(c.name)}</a></h2>
+        <div class="order-context">
+          <span><strong class="${applicationState(c)}">${esc(applicationOutcome(c))}</strong> · ${esc([applicationRelief(c),...caseAreas(c)].join(' · '))}</span>
+          ${events.length?`<details class="emergency-history" data-matter="${esc(c.id)}" ${(state.applicationExpanded||[]).includes(c.id)?'open':''}>
+            <summary>${events.length} docket ${events.length===1?'entry':'entries'}<span class="sr-only"> for ${esc(c.name)}, No. ${esc(displayDocket(c.docket))}</span></summary>
+            <ol>${events.map(e=>`<li><time datetime="${esc(e.date)}">${date(e.date)}</time><p>${esc(e.text)}</p></li>`).join('')}</ol>
+          </details>`:''}
+        </div>
+      </div>
+      <div class="register-meta"><strong>No. ${esc(displayDocket(c.docket))}</strong>
+        ${day?`<p>Updated <time datetime="${esc(day)}">${date(day)}</time></p>`:''}
+      </div>
+      ${followButton(c)}
     </article>`;
   };
-  const body=matches.length?`<div class="emergency-matters">${matches.map(matter).join('')}</div>`:`<div class="empty" role="status"><h2>No matching applications</h2><p>Try another name, docket number, or filter.</p>${button('Clear filters','application-reset','','outline')}</div>`;
-  return `<main class="main term-page emergency-page"><header class="collection-title"><h1>Orders</h1></header>${ordersNavigation('applications')}
-    <div class="register-controls emergency-filters"><label class="emergency-search"><span>Search</span><input id="case-search" type="search" placeholder="Name, docket, or subject" value="${esc(state.query)}"></label>
-      <div class="emergency-filter"><label for="term-dropdown">Term</label>${termDropdown(scope,true)}</div>
-      <div class="emergency-filter"><label for="application-relief">Relief</label><select id="application-relief"><option value="">All relief</option>${[...new Set(pool.map(applicationRelief))].sort().map(v=>option(v,v,state.applicationRelief)).join('')}</select></div>
-      <div class="emergency-filter"><label for="application-outcome">Outcome</label><select id="application-outcome"><option value="">All outcomes</option>${[...new Set(pool.map(applicationOutcome))].sort().map(v=>option(v,v,state.applicationOutcome)).join('')}</select></div>
-      <div class="emergency-filter"><label for="application-sort">Sort</label><select id="application-sort">${option('activity','Latest activity',state.applicationSort||'activity')}${option('name','Case name',state.applicationSort)}</select></div>
-    </div><section class="register-scroll" aria-label="Emergency applications" tabindex="0"><p class="result-count" role="status">${matches.length} ${matches.length===1?'application':'applications'}</p>${body}</section></main>`;
+  const body=matches.length?matches.map(matter).join(''):`<div class="empty" role="status"><h2>No matching applications</h2><p>Try another name, docket number, or filter.</p>${button('Clear filters','application-reset','','outline')}</div>`;
+  return `<main class="main term-page orders-page">${ordersHeading(true)}
+    <div class="register-controls emergency-filters">
+      <label>Search applications<input id="case-search" type="search" placeholder="Name, docket, or subject" value="${esc(state.query)}"></label>
+      <label>Term${termDropdown(scope,true)}</label>
+      <label>Relief<select id="application-relief"><option value="">All relief</option>${[...new Set(pool.map(applicationRelief))].sort().map(v=>option(v,v,state.applicationRelief)).join('')}</select></label>
+      <label>Outcome<select id="application-outcome"><option value="">All outcomes</option>${[...new Set(pool.map(applicationOutcome))].sort().map(v=>option(v,v,state.applicationOutcome)).join('')}</select></label>
+      <label>Sort<select id="application-sort">${option('activity','Latest activity',state.applicationSort||'activity')}${option('name','Case name',state.applicationSort)}</select></label>
+    </div>
+    <section class="register-scroll" aria-label="Emergency applications">
+      ${registerCount(matches.length,'application',scope,(query||state.applicationOutcome||state.applicationRelief)&&'application-reset')}${body}
+    </section></main>`;
 }
-
 document.addEventListener('toggle',event=>{
   const details=event.target;
   if(!details.matches?.('.emergency-history')||!details.isConnected)return;
@@ -339,6 +366,16 @@ document.addEventListener('toggle',event=>{
 
 function applicationTimeline(c) {
   return `<section class="matter-timeline" aria-label="Docket activity"><ol>${applicationEvents(c).map(e=>`<li><time datetime="${esc(e.date)}">${date(e.date)}</time><p>${esc(e.text)}</p></li>`).join('')}</ol>${external(c.sourceUrl,'Official docket')}</section>`;
+}
+
+function docketMatcher(query) {
+  const number = query.replace(/^no\.?\s*(?=\d)/,'').replace(/[^a-z0-9]/g,'');
+  return docket => number && String(docket).toLowerCase().replace(/[^a-z0-9]/g,'').includes(number);
+}
+
+function caseMatcher(query) {
+  const matchesDocket=docketMatcher(query);
+  return c => !query || [c.name,...(c.aliases||[])].some(name=>name.toLowerCase().includes(query)) || matchesDocket(c.docket);
 }
 
 function casesPage() {
@@ -353,19 +390,28 @@ function casesPage() {
   const statusFor = c => c.status === 'Dismissed' ? 'Dismissed' : c.decided ? 'Decided' : c.argued ? 'Argued' : c.scheduledArgument ? 'Scheduled' : c.status || (c.granted?'Review granted':'');
   const areas = [...new Set(pool.flatMap(caseAreas))].sort();
   const months = [...new Set(pool.map(argDate).filter(Boolean).map(day=>day.slice(0,7)))].sort();
+  if(!areas.includes(state.termArea))state.termArea='';
+  if(!months.includes(state.argumentMonth))state.argumentMonth='';
   const query = state.query.trim().toLowerCase();
-  const matches = pool.filter(c => [c.name,...(c.aliases||[]),displayDocket(c.docket),c.docket].join(' ').toLowerCase().includes(query) &&
+  const matchesCase = caseMatcher(query);
+  const matches = pool.filter(c => matchesCase(c) &&
     (!state.termArea || caseAreas(c).includes(state.termArea)) && (!state.argumentMonth || argDate(c).startsWith(state.argumentMonth)));
   const options = (values, selected, text = v=>v) => values.map(v=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(text(v))}</option>`).join('');
+  const heading = allTerms ? 'h2' : 'h3';
   const row = c => {
     const issue = caseIssues[c.id]?.text;
     const day=c.decided || argDate(c) || c.granted;
-    return `<article class="register-line"><a class="case-register-row" href="#/case/${encodeURIComponent(c.id)}">
-      <span class="register-entry"><span class="register-case-name">${esc(c.name)}</span>${issue?`<span class="register-issue">${esc(issue)}</span>`:''}</span>
-      <span class="register-meta"><span class="register-docket">No. ${esc(displayDocket(c.docket))}${allTerms?' · October Term '+esc(c.term):''}</span>
-      <span>${esc(statusFor(c))}${day?` · <time datetime="${esc(day)}">${date(day)}</time>`:''}</span></span></a>
-      ${followButton(c)}</article>`;
-
+    return `<article class="register-line">
+      <a class="case-register-row" href="#/case/${encodeURIComponent(c.id)}" aria-labelledby="case-${esc(c.id)}">
+        <${heading} id="case-${esc(c.id)}">${esc(c.name)}</${heading}>
+        ${issue?`<p>${esc(issue)}</p>`:''}
+      </a>
+      <div class="register-meta">
+        <strong>No. ${esc(displayDocket(c.docket))}</strong>${allTerms?` · ${esc(c.term)} term`:''}
+        <p>${esc(statusFor(c))}${day?` <time datetime="${esc(day)}">${date(day)}</time>`:''}</p>
+      </div>
+      ${followButton(c)}
+    </article>`;
   };
   const sortName = (a,b)=>a.name.localeCompare(b.name);
   let body = '';
@@ -380,26 +426,25 @@ function casesPage() {
       if (!entries.length) continue;
       entries.sort((a,b)=>argDate(a).localeCompare(argDate(b))||sortName(a,b));
       const session = sessions.find(s=>s.name===title);
-      body += `<section class="register-sitting"><header><h2>${esc(title)}</h2>${session?`<small>${shortdate(session.start)} – ${date(session.end)}</small>`:''}</header><div class="case-register">${entries.map(row).join('')}</div></section>`;
+      body += `<section class="register-sitting"><header><h2>${esc(title)}</h2>${session?`<small>${shortdate(session.start)} – ${date(session.end)}</small>`:''}</header>${entries.map(row).join('')}</section>`;
     }
   } else if (matches.length) {
     matches.sort(sortName);
-    body = `<div class="case-register">${matches.map(row).join('')}</div>`;
+    body = matches.map(row).join('');
   }
-  return `<main class="main term-page cases-index"><header class="collection-title"><h1>Cases</h1>
-    <div class="browse-mode" role="group" aria-label="Browse cases">${button('By term','browse-mode','term',!allTerms?'active':'',`aria-pressed="${!allTerms}"`)}${button('All terms','browse-mode','all',allTerms?'active':'',`aria-pressed="${allTerms}"`)}</div>
-    </header><div class="register-controls">
-      <label class="case-find">Search ${allTerms?'all terms':'this term'}<input id="case-search" type="search" placeholder="Case name or docket number" value="${esc(state.query)}"></label>
-      ${allTerms?'':`<label>Term${termDropdown(scope)}</label>`}
-      ${areas.length?`<label>Area of law<select id="term-area"><option value="">All areas</option>${options(areas,state.termArea)}</select></label>`:''}
-      ${allTerms?`<label>Argument month<select id="argument-month"><option value="">Any month</option>${options(months,state.argumentMonth,m=>new Date(m+'-15T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}))}</select></label>`:''}
+  return `<main class="main term-page cases-index"><header class="collection-title"><h1>Cases</h1></header>
+    <div class="register-controls">
+      <label>Search cases<input id="case-search" type="search" placeholder="Name or docket" value="${esc(state.query)}"></label>
+      <label>Term${termDropdown(scope)}</label>
+      <label>Area of law<select id="term-area"><option value="">All areas</option>${options(areas,state.termArea)}</select></label>
+      <label>Argument month<select id="argument-month"><option value="">Any month</option>${options(months,state.argumentMonth,m=>new Date(m+'-15T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}))}</select></label>
     </div>
-    ${!allTerms?termChooser(scope,false):''}
-    <div class="register-scroll"><p class="result-count" role="status">${matches.length} ${matches.length===1?'case':'cases'} · ${allTerms?'All terms':'October Term '+scope}</p>
-    ${body||`<section class="empty"><h2>No matching cases</h2><p>Try a shorter name or docket number.${allTerms?'':' You can also check the other terms.'}</p>${!allTerms?button('Search all terms','broaden-cases','','outline'):''}${button('Clear filters','clear-term','','outline')}</section>`}</div></main>`;
+    <div class="register-scroll">
+      ${registerCount(matches.length,'case',scope,(query||state.termArea||state.argumentMonth)&&'clear-term')}
+      ${body||`<section class="empty"><h2>No matching cases</h2><p>Try a shorter name or docket number.${allTerms?'':' You can also check the other terms.'}</p>${!allTerms?button('Search all terms','broaden-cases','','outline'):''}${button('Clear filters','clear-term','','outline')}</section>`}</div></main>`;
 }
 function materialIntro(section){
-  const text={Decision:'Opinions explain the Court’s decision and the views of individual justices.',Certiorari:'These filings ask the Court to hear a case or explain why it should decline review.',Merits:'The parties explain how they believe the Court should decide the case.',Amicus:'Individuals and organizations outside the case offer their views to the Court.',Appendices:'Supporting records and exhibits filed with the Court.'};
+  const text={Certiorari:'These filings ask the Court to hear a case or explain why it should decline review.',Merits:'The parties explain how they believe the Court should decide the case.',Amicus:'Individuals and organizations outside the case offer their views to the Court.',Appendices:'Supporting records and exhibits filed with the Court.'};
   return text[section]?`<p class="material-intro">${text[section]}</p>`:'';
 }
 function narrationStatus(d){return audioAvailable(d)?`<span class="narration-status">${icon('audio')} Narration available</span>`:''}
@@ -460,27 +505,36 @@ function casePage() {
   const section = available.some(([id]) => id === state.caseSection) ? state.caseSection : available[0]?.[0];
   const material = sectionDocs(section);
   const syllabus = all.find(d => materialGroup(d) === 'Syllabus');
-  const vote = verifiedVotes[c.id]?.label || c.decision?.vote;
+  const argument = section!=='Argument' && available.some(([id])=>id==='Argument');
+  const opinion = !emergency && sectionDocs('Decision').find(d=>/^(Opinion of the Court|Per curiam)$/i.test(d.opinionType));
   const subtitle = display.beneficiaryText || (emergency && applicationState(c)==='pending' && applicationRelief(c)!=='Other relief' ? 'Relief requested · '+applicationRelief(c) : '') || (!c.decided && c.granted && !c.argued && !c.scheduledArgument ? date(c.granted) : outcomeExplanation(c));
   const disposition=(emergency && applicationState(c)==='pending' ? 'Pending' : display.outcomeLabel || outcomeLabel(c)).split(/\s*\(opinion also for/i)[0];
   const decided = !!c.decided && !emergency && c.status!=='Dismissed';
+  const outcome = [decided&&disposition!=='Decided'&&disposition,subtitle].filter(Boolean).map(esc).join(' &middot; ');
   const holding = c.decision?.holding || c.officialSummary;
   const areas = caseAreas(c);
   const related = (c.relatedDockets || []).filter(id => caseMap.has(id));
-  return `<main class="main case-page case-desktop"><header class="case-hero"><div class="breadcrumb">${button(emergency?'Emergency applications':'October Term '+c.term,emergency?'route':'browse-term',emergency?'applications':String(c.term))}<span class="breadcrumb-separator">/</span><span>No. ${esc(displayDocket(c.docket))}</span>${validCitation(c)?`<span class="case-cite">${esc(validCitation(c))}</span>`:''}</div>
-    <div class="row between"><h1>${esc(c.name)}</h1>${followButton(c)}</div>${caseRelationships(related,display)}${signedIn()?button('Edit case','edit-case',c.id,'outline'):''}</header>
+  return `<main class="main case-page case-desktop"><header class="case-hero">
+    <div class="case-info"><div class="breadcrumb">${button(emergency?'Emergency applications':'October Term '+c.term,emergency?'route':'browse-term',emergency?'applications':String(c.term))}<span>No. ${esc(displayDocket(c.docket))}</span>${validCitation(c)?`<span class="case-cite">${esc(validCitation(c))}</span>`:''}</div>${followButton(c)}</div>
+    <h1>${esc(c.name)}</h1>${caseRelationships(related,display)}${signedIn()?button('Edit case','edit-case',c.id,'outline'):''}</header>
     <div class="case-canvas"><aside class="case-summary-scroll" data-case="${esc(c.id)}">
-      <section class="outcome-card"><h2>${decided?'Decided':esc(disposition)}</h2><p class="outcome-subtitle">${decided&&disposition!=='Decided'?esc(disposition)+' · ':''}${esc(subtitle)}</p>
+      <section class="outcome-card"><h2>${decided?'Decided':esc(disposition)}</h2>
+      ${outcome?`<p class="outcome-subtitle">${outcome}</p>`:''}
       ${holding?`<p class="holding">${esc(holding)}</p>`:''}
-      ${votePortraits(c)}${vote||syllabus?`<div class="outcome-foot">${vote?`<span>Court vote <strong>${esc(vote)}</strong></span>`:''}${syllabus?button('Read syllabus','open',syllabus.id):''}</div>`:''}</section>
+      ${votePortraits(c)}
+      ${opinion||syllabus||argument?`<div class="outcome-foot">
+        ${opinion?button(icon('file')+'Read opinion','open',opinion.id,section==='Decision'?'narrow-opinion':''):''}
+        ${syllabus?button('Syllabus','open',syllabus.id):''}
+        ${argument?button(icon('audio')+'Oral argument','case-section','Argument'):''}</div>`:''}</section>
       ${!emergency && (c.question || display.questions?.length)?`<section class="question-card"><h2>Questions presented</h2>${caseQuestions(c)}</section>`:''}
       <section class="connections-card">${areas.length?`<h3>Areas of law</h3><div class="entity-links">${areas.map(a=>entityButton('areas',a)).join('')}</div>`:''}
-      ${c.advocates?.length?`<h3>Advocates</h3>${c.advocates.map(a=>`<div class="advocate-link">${entityButton('advocates',a.name)}<span>${esc(advocateRole(a.role))}</span></div>`).join('')}`:''}
+      ${section!=='Argument'&&c.advocates?.length?`<h3>Advocates</h3>${c.advocates.map(a=>`<div class="advocate-link">${entityButton('advocates',a.name)}<span>${esc(advocateRole(a.role))}</span></div>`).join('')}`:''}
       ${c.courtBelow?`<h3>From the lower court</h3><p>${esc(c.courtBelow)}</p>`:''}
 
       <div class="source-links">${external(c.sourceUrl,'Official docket')}${display.latestPublicationUrl?external(display.latestPublicationUrl,display.reporterCitation+' (preliminary print)'):''}${c.audio?.url?external(c.audio.url,'Argument recording'):''}${(c.courtLinks||[]).filter(d=>d.type==='Audio').map(d=>external(d.url,d.label)).join('')}${c.questionSource?external(c.questionSource,'Questions presented (PDF)'):''}</div></section></aside>
       <div class="case-workbench">${caseTimeline(c)}
-      ${available.length?`<section class="case-materials"><div class="material-top"><h2>Case materials</h2></div><nav class="document-sections" aria-label="Case materials" tabindex="0">${available.map(([id,title])=>button(title,'case-section',id,section===id?'active':'',`aria-pressed="${section===id}"`)).join('')}</nav>
+      ${available.length?`<section class="case-materials" id="case-materials"><div class="material-top"><h2 id="materials-label">Case materials</h2>
+        ${available.length>1?`<select id="material-section" aria-labelledby="materials-label">${available.map(([id,title])=>`<option value="${esc(id)}" ${section===id?'selected':''}>${esc(title)}</option>`).join('')}</select>`:`<span>${esc(available[0][1])}</span>`}</div>
       <div class="material-scroll">${!emergency?materialIntro(section):''}${section==='Activity'?applicationTimeline(c):section==='Decision'?opinionsView(c,material):section==='Argument'?argumentView(c,material):`<div class="document-shelf">${material.map(docRow).join('')}</div>`}${linkedMaterials(section)}</div></section>`:''}</div></div></main>`;
 }
 
@@ -519,20 +573,59 @@ function advocateRole(role){const r=String(role||'').trim();return !r?'':/^for\b
 function validCitation(c){const value=caseDisplay[c.id]?.reporterCitation||c.citation||caseMap.get(c.sharedDecisionFrom)?.citation;return /^\d+\s+U\.?\s*S\.?\s+\d+$/.test(value||'')?value:''}
 function outcomeLabel(c){if(c.result)return c.result[0].toUpperCase()+c.result.slice(1).toLowerCase();const h=c.decision?.holding||c.officialSummary||'';if(isApplication(c)&&/grants? .*application|application .*granted/i.test(h))return 'Application granted';if(isApplication(c)&&/denies|denied/i.test(h))return 'Application denied';return c.status==='Dismissed'?'Dismissed':c.decided?'Decided':c.argued?'Awaiting decision':c.scheduledArgument?'Argument scheduled':c.granted?'Review granted':'Pending'}
 function outcomeExplanation(c){if(!c.argued&&!c.decided&&c.scheduledArgument)return date(c.scheduledArgument);if(!c.decided&&c.argued)return 'Argued '+date(c.argued);const r=(c.result||'').toLowerCase();if(r.includes('remand'))return 'Returned to the lower court for further proceedings';if(r.includes('affirm'))return 'The lower court’s judgment stands';if(r.includes('revers'))return 'The lower court’s judgment is reversed';if(r.includes('dismiss'))return 'The proceeding has been dismissed';return isApplication(c)?'':c.decided?'Judgment of the Court':'Before the U.S. Supreme Court'}
-function caseQuestions(c){const q=caseDisplay[c.id]?.questions||[];if(q.length){const idx=Math.min(state.qpIndex||0,q.length-1),item=q[idx];return `${q.length>1?`<div class="qp-tabs">${q.map((x,i)=>button((x.label||x.partyRole)+(q.filter(y=>y.label===x.label).length>1&&x.partyName?' · '+x.partyName:''),'qp',String(i),i===idx?'active':'')).join('')}</div>`:''}<div class="qp-versions">${q.map((entry,i)=>`<div class="qp-text" ${i===idx?'':'inert aria-hidden="true"'}>${esc(entry.text)}</div>`).join('')}</div>`};return c.question?questionHTML(c.question):'<p class="small muted">The question is stated in the filed petition.</p>'}
+function caseQuestions(c) {
+ const questions=caseDisplay[c.id]?.questions||[];
+ if(!questions.length)return c.question?questionHTML(c.question):'<p class="small muted">The question is stated in the filed petition.</p>';
+ const selected=Math.min(state.qpIndex||0,questions.length-1);
+ const tabs=questions.length>1?questions.map((q,i)=>{
+  const showName=q.partyName&&questions.some(other=>other!==q&&other.label===q.label);
+  const label=esc(q.label||q.partyRole)+(showName?' &middot; '+esc(q.partyName):'');
+  return button(label,'qp',String(i),'',`aria-pressed="${i===selected}"`);
+ }).join(''):'';
+ return `${tabs?`<div class="qp-tabs">${tabs}</div>`:''}<div class="qp-text">${esc(questions[selected].text)}</div>`;
+}
 function opinionJoiners(c,o){const names=[...(o.joinedBy||[])];if(o.joiningScope&&!/Court/i.test(o.type)){for(const n of justiceNames()){const surname=n.replace(', Jr.','').split(' ').at(-1);if(n!==o.author&&new RegExp('Justice '+surname+'\\b').test(o.sourceExcerpt||'')&&!names.includes(n))names.push(n)}}if(/unanimous/i.test(c.decision?.compositionText||'')&&/Court/i.test(o.type))return justiceNames().filter(n=>n!==o.author&&participation(c,n).length);return names}
-function opinionCard(c,o,featured=false){const filed=ds(o.documentId),d=filed?.opinionType?filed:(opinionSections[c.id]||[]).find(d=>d.opinionAuthor===o.author&&d.opinionType===o.type)||filed,unsigned=/per curiam/i.test(o.author||o.type),title=d?.editorTitle?d.title:unsigned?'Opinion of the Court':titleCaseLabel(o.type);return `<article class="opinion-tile ${featured?'featured-opinion':''}" data-action="open" data-value="${esc(d?.id||'')}"><button class="opinion-open" data-action="open" data-value="${esc(d?.id||'')}"><span class="opinion-heading"><strong>${esc(title)}</strong><span class="opinion-byline">${!unsigned&&profiles[o.author]?portrait(o.author,'opinion-portrait'):''}<span>${unsigned?'Per Curiam':esc(o.author||'The Court')}</span></span></span>${narrationStatus(d)}<span class="opinion-open-indicator" aria-hidden="true">${icon('arrow')}</span></button>${opinionJoiners(c,o).length?`<div class="joined-line"><span>Joined by</span>${opinionJoiners(c,o).map(n=>`<span>${entityButton('justices',n)}${joiningNote(o,n)}</span>`).join('')}</div>`:''}</article>`}
+function opinionCard(c,o,d) {
+ const unsigned = /per curiam/i.test(o.author||o.type);
+ const title = d.editorTitle ? d.title : unsigned ? 'Opinion of the Court' : titleCaseLabel(o.type);
+ const author = unsigned ? 'Per Curiam' : o.author || 'The Court';
+ const joined = opinionJoiners(c,o);
+ return `<article class="opinion-tile">
+  <button class="opinion-open" data-action="open" data-value="${esc(d.id)}">
+   ${!unsigned&&profiles[o.author]?portrait(o.author,'opinion-portrait'):''}
+   <span class="opinion-heading"><strong>${esc(title)}</strong><span>${esc(author)}</span>${narrationStatus(d)}</span>
+   <span class="read-label">Read opinion ${icon('arrow')}</span>
+  </button>
+  ${joined.length?`<details class="joined-line"><summary>Joined by ${joined.length} ${joined.length===1?'justice':'justices'}</summary>
+   <ul>${joined.map(n=>`<li>${entityButton('justices',n)}${joiningNote(o,n)}</li>`).join('')}</ul>
+  </details>`:''}
+ </article>`;
+}
 
 function opinionsView(c,material){
  const sections=material.filter(d=>d.opinionType && d.opinionType!=='Syllabus');
  const ops=c.decision?.opinions||[];
- if(sections.length)return '<div class="opinion-presentation">'+sections.map((d,i)=>{
+ if(sections.length)return '<div class="opinion-presentation">'+sections.map(d=>{
    const original=ops.find(o=>o.type===d.opinionType && o.author===d.opinionAuthor);
-   return opinionCard(c,{...original,type:d.opinionType,author:d.opinionAuthor,documentId:d.id},i===0);
+   return opinionCard(c,{...original,type:d.opinionType,author:d.opinionAuthor},d);
  }).join('')+material.filter(d=>!d.opinionType).map(docRow).join('')+'</div>';
  return '<div class="opinion-presentation">'+material.filter(d=>d.opinionType!=='Syllabus').map(docRow).join('')+'</div>';
 }
-function argumentView(c,material){const day=c.argued||c.scheduledArgument,advocates=(c.advocates||[]).filter(a=>a.name);return `<section class="argument-session" aria-label="Oral argument"><header class="argument-heading"><h3>Oral argument</h3>${day?`<p>${c.argued?'Argued':'Scheduled for'} <time datetime="${esc(day)}">${date(day)}</time></p>`:''}</header><div class="argument-actions">${argumentURL(c)?button(icon('audio')+'Open listener','listen',c.id,'primary')+button(icon('play')+'Play argument','play-argument',c.id,'outline'):'<span class="muted">Recording unavailable</span>'}${(c.courtLinks||[]).filter(link=>link.type==='Transcript').map(link=>external(link.url,'Official transcript')).join('')}${material.map(d=>button(icon('file')+(material.length>1?esc(documentLabel(d)):'Read transcript'),'open',d.id,'outline')).join('')}</div>${advocates.length?`<section class="argument-advocates" aria-label="Advocates"><h4>${c.argued?'Argued by':'Advocates'}</h4>${advocates.map(a=>`<article>${personImage(a.name,'directory-portrait')}<div>${entityButton('advocates',a.name)}${a.role?`<p>${esc(advocateRole(a.role))}</p>`:''}</div></article>`).join('')}</section>`:''}</section>`}
+function argumentView(c,material) {
+ const advocates=(c.advocates||[]).filter(a=>a.name);
+ const audio=argumentURL(c)
+  ? button(icon('audio')+'Open listener','listen',c.id,'primary')+button(icon('play')+'Play argument','play-argument',c.id)
+  : '<span class="muted">Recording unavailable</span>';
+ return `<section class="argument-session" aria-label="Oral argument">
+  <div class="argument-actions">${audio}
+   ${(c.courtLinks||[]).filter(link=>link.type==='Transcript').map(link=>external(link.url,'Official transcript')).join('')}
+   ${material.map(d=>button(icon('file')+(material.length>1?esc(documentLabel(d)):'Read transcript'),'open',d.id)).join('')}
+  </div>
+  ${advocates.length?`<section class="argument-advocates"><h3>${c.argued?'Argued by':'Advocates'}</h3>
+   ${advocates.map(a=>`<article>${personImage(a.name,'directory-portrait')}<div>${entityButton('advocates',a.name)}${a.role?`<p>${esc(advocateRole(a.role))}</p>`:''}</div></article>`).join('')}
+  </section>`:''}
+ </section>`;
+}
 function siteFooter(){
  return state.route==='reader'?'':'<footer class="press-footer"><a href="#/home">Decisum</a><span>Independent Supreme Court archive</span><a href="#/about">About &amp; sources</a></footer>';
 }
@@ -545,7 +638,7 @@ function displayDocket(d){return String(d).replace(/^(\d{2}[AO])(\d+)$/,'$1-$2')
 const defaultDocketView=()=>({section:'following',sort:'activity',filter:'all',query:'',expanded:new Set(),unreadOnly:false});
 let docketView=defaultDocketView(),syncProblem='',pendingIntent=null,removedNotes=[];
 function docketData(){
-  return docketModel(state.saved.map(id=>caseMap.get(id)),state.positions,docketView.sort);
+  return docketModel(state.saved.map(id=>caseMap.get(id)),state.positions,docketView.sort,currentTerm.asOf);
 }
 function docketContext(){
   return {state,view:docketView,button,icon,esc,ds,noteCard,meaningfulNote,contextCase,caseLink,followButton,date,time,displayDocket,tabLabel,caseMap};
@@ -554,15 +647,28 @@ function unreadBadge(){
   const count=activeOwner()?docketData().unread:0;
   return '<span class="docket-badge" data-unread'+(count?'':' hidden')+'>'+count+'<span class="sr-only"> unread</span></span>';
 }
+function docketAction(c){
+  const saved=state.saved.includes(c.id);
+  const label=saved?'In My Docket':'Add to My Docket';
+  return {saved,html:icon(saved?'check':'save')+label,label:label+' · '+c.name+(saved?' · Remove from My Docket':''),title:saved?'Remove from My Docket':label};
+}
 function followButton(c){
   if(!c || c.collectionOnly)return '';
-  const follows=state.saved.includes(c.id);
-  return button(icon(follows?'check':'save')+(follows?'Following':'Follow'),'save',c.id,'outline follow-case',
-    `aria-pressed="${follows}" aria-label="${follows?'Unfollow':'Follow'} ${esc(c.name)}" title="${follows?'Unfollow case':'Follow in My Docket'}"`);
+  const action=docketAction(c);
+  return button(action.html,'save',c.id,'follow-case',
+    `aria-pressed="${action.saved}" aria-label="${esc(action.label)}" title="${action.title}"`);
 }
 function libraryPage(){
   let body='';
-  if(!activeOwner())body=`<p>Follow cases, choose alerts and pick up where you left off. Sign in to sync notes, reading and listening across devices.</p>${button('Sign in or create an account','account-signin','','outline')}`;
+  if(!activeOwner()){
+    const recent=personalLinks();
+    body=`<div class="docket-guest">
+      ${recent?`<section><h2>On this device</h2>${recent}</section>`:''}
+      <section><h2>Save cases and notes</h2>
+        <p>Choose “Add to My Docket” on a case to keep it here. You can turn on alerts for individual cases and sync your reading and listening across devices.</p>
+        ${button('Sign in or create an account','account-signin','','primary')}</section>
+    </div>`;
+  }
   else if(!account.ready)body=syncProblem?'':'<p role="status">Loading your cases and notes…</p>';
   else body=renderDocket(docketData(),docketContext());
   const feedback=syncProblem?`<div class="docket-status" role="alert">${esc(syncProblem)} ${button('Try again','retry-sync','','outline')}</div>`:'';
@@ -591,11 +697,11 @@ function updateFollowControls(){
   for(const control of app.querySelectorAll('[data-action="save"]')){
     const c=caseMap.get(control.dataset.value);
     if(!c)continue;
-    const follows=state.saved.includes(c.id);
-    control.innerHTML=icon(follows?'check':'save')+(follows?'Following':'Follow');
-    control.setAttribute('aria-pressed',String(follows));
-    control.setAttribute('aria-label',(follows?'Unfollow ':'Follow ')+c.name);
-    control.title=follows?'Unfollow case':'Follow in My Docket';
+    const action=docketAction(c);
+    control.innerHTML=action.html;
+    control.setAttribute('aria-pressed',String(action.saved));
+    control.setAttribute('aria-label',action.label);
+    control.title=action.title;
   }
   for(const badge of app.querySelectorAll('[data-unread]'))badge.outerHTML=unreadBadge();
 }
@@ -606,7 +712,7 @@ function toggleFollow(id){
   state.saved=following?state.saved.filter(x=>x!==id):[id,...state.saved];
   if(following)for(const kind of Object.keys(alertTypes))setAlert(state.positions,c,kind,false);
   persist(true,following?{case:id}:undefined);updateFollowControls();refreshDocket();
-  toast(following?'Removed from My Docket.':'Following in My Docket. Choose Alert settings there for updates.');
+  toast(following?'Removed from My Docket.':'Added to My Docket. You can turn on alerts there.');
 }
 function markAlerts(id){
   const unread=docketData().alerts.filter(e=>!e.read && (!id||e.id===id));
@@ -1322,9 +1428,9 @@ function listen(id,sessionId=null,start=null,{expand=true,play=false,saveTarget=
 
 function jumpPage(id,index){const p=app.querySelector(`.doc-scroll[data-doc="${CSS.escape(id)}"]`);if(p?._pdfPreparing){p._pdfJump=index;return}const frame=nativePDF(id);if(frame){const source=pdfSources(ds(id),ds).find(s=>new URL(s.url,location.href).href.split('#')[0]===frame.src.split('#')[0]);frame.src=nativePDFURL(frame.src,source?.sliced?Math.max(0,index-(ds(id)?.sourceRange?.startPage||0)):index,location.href);state.positions[id+':pdf']={page:index,scroll:0};persist();return}const target=p?.querySelector(`.source-page[data-page="${index}"],.page-text[data-page="${index}"]`);if(!target){toast('This page is outside the reading text. Open the original PDF.');return}target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 function route(name){storePositions();saveWorkspace();state.route=name;clearPeek();overlays.querySelector('.selection-tools')?.remove();render();if(name!=='reader')window.scrollTo(0,0)}
-document.addEventListener('click',async e=>{const citation=e.target.closest('[data-ref-key]');if(citation){showPeek(citation);return}const mark=e.target.closest('[data-annotation]');if(mark){showNoteEditor(mark,mark.dataset.annotation);return}const b=e.target.closest('[data-action]');if(!b||e.target.closest('.joining-detail'))return;const a=b.dataset.action,v=b.dataset.value;if(a==='orders-open'){state.caseId=ds(v)?.caseId;openDoc(v)}else if(a==='orders-reset'){state.ordersQuery='';state.orderKind='';render();app.querySelector('#orders-search')?.focus()}else if(a==='orders-retry'){try{courtOrders=await sourceJSON('data/court-orders.json');registerCourtOrders()}catch{courtOrders.error=true}render()}else if(a==='application-reset'){state.query='';state.applicationOutcome='';state.applicationRelief='';render();app.querySelector('#case-search')?.focus()}else if(a==='qp'){state.qpIndex=Number(v);render()}else if(a==='term-picker'){setTermChooser(!state.termChooserOpen,true)}else if(a==='choose-term'){chooseTerm(v)}else if(a==='term-area'){state.termArea=v;render();window.scrollTo(0,0)}else if(a==='clear-term'){state.termArea='';state.query='';state.argumentMonth='';render()}else if(a==='participation'){state.participation=v;render()}else if(a==='workspace'){if(state.route==='reader'&&state.workspaceId===v){minimizeReader()}else{rememberReaderReturn();switchWorkspace(v);state.caseId=v;route('reader')}}else if(a==='workspace-minimize'){minimizeReader()}else if(a==='workspace-close'){storePositions();const wasActive=state.workspaceId===v;delete state.workspaces[v];if(wasActive){state.workspaceId=null;state.tabs=[];state.active=null;state.split=null;if(state.route==='reader'){minimizeReader();return}}render()}else if(a==='opinion-open'){const pos=v.lastIndexOf('|'),id=v.slice(0,pos),page=Number(v.slice(pos+1));openDoc(id);await ensureDoc(id);jumpPage(id,page)}else if(a==='case-section'){state.caseSection=v;render();app.querySelector(`[data-action="case-section"][data-value="${v}"]`)?.focus({preventScroll:true})}else if(a==='entity'){const pos=v.indexOf('|');state.profileType=v.slice(0,pos);state.profileName=v.slice(pos+1);state.profileTerm='all';state.participation='all';route('profile')}else if(a==='pdf-toggle'){state.pdfDocs=state.pdfDocs||[];state.pdfDocs=state.pdfDocs.includes(v)?state.pdfDocs.filter(x=>x!==v):[...state.pdfDocs,v];rememberDocumentFormat(v,state.pdfDocs.includes(v));render()}else if(a==='route'){state.entityQuery='';if(v==='cases')openTerm(currentTerm.term,false);else {if(v==='applications'){state.query='';state.applicationStatus='';state.applicationTerm=state.applicationTerm||currentTerm.term;state.termChooserOpen=false}route(v)}}else if(a==='case'){state.caseSection='Decision';state.qpIndex=0;state.caseId=v;state.group='All';state.docQuery='';route('case')}else if(a==='open')openDoc(v);else if(a==='activate'){if(state.split&&[state.active,state.split].includes(v)){focusReaderPane(v)}else{storePositions();if(state.split){const replaced=b.closest('.pane')?.dataset.pane||state.active;const other=[state.active,state.split].find(id=>id!==replaced);state.paneOrder=(state.paneOrder||[state.active,state.split]).map(id=>id===replaced?v:id);state.split=other}state.active=v;render()}focusActiveTab()}else if(a==='close-tab'){storePositions();const idx=state.tabs.indexOf(v);state.tabs=state.tabs.filter(id=>id!==v);if(state.active===v)state.active=state.tabs[Math.min(idx,state.tabs.length-1)]||null;if(state.split===v)state.split=null;render();focusActiveTab()}else if(a==='tool'){state.side=!(state.side&&state.tool===v);state.tool=v;render()}else if(a==='toggle-side'){state.side=!state.side;render()}else if(a==='close-side'){state.side=false;render()}else if(a==='single'){state.split=null;render()}else if(a==='split-doc')openDoc(v,{split:true});else if(a==='swap'){[state.active,state.split]=[state.split,state.active];render()}else if(a==='save'){toggleFollow(v)}else if(a==='group'){state.group=v;render()}else if(a==='month'){state.month=v;state.calendarLimit=14;render()}else if(a==='more-events'){state.calendarLimit=1000;render()}else if(a==='highlight')addAnnotation(v);else if(a==='comment')addAnnotation('yellow',true);else if(a==='dismiss-selection'){selection=null;overlays.querySelector('.selection-tools')?.remove()}else if(a==='delete-note'){removeNote(v)}else if(a==='note-color'){const [id,col]=v.split(':');const n=state.notes.find(n=>n.id===id);if(n){n.color=col;overlays.querySelectorAll('.note-editor .swatch').forEach(b=>{const active=b.dataset.value===v;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});if(state.route==='reader'){refreshDocuments();refreshSidebar();persist()}else render()}}else if(a==='goto-note')goNote(v);else if(a==='page-note'){if(!state.active)return;const p=app.querySelector(`.doc-scroll[data-doc="${CSS.escape(state.active)}"]`);const n={id:crypto.randomUUID(),docId:state.active,sourceDocId:annotationSourceId(state.active),page:Number(p?visiblePage(p):0),anchors:[],quote:'',comment:'',color:'yellow',createdAt:new Date().toISOString()};state.notes.push(n);state.focusedNote=n.id;state.tool='notes';state.side=true;render();const editor=app.querySelector(`[data-note-edit="${n.id}"]`);editor?.scrollIntoView({block:'nearest'});editor?.focus();scheduleMargins()}else if(a==='export')exportNotes();else if(a==='retry-document'){await ensureDoc(v)}else if(a==='open-reference'){const ref=refsIndex.get(v)||state.refs.find(r=>r.key===v);if(ref){const m=materialFor(ref);if(m.doc){openDoc(m.doc.id);if(m.targetPage>=0)jumpPage(m.doc.id,m.targetPage)}}}else if(a==='keep-ref')keepRef(v);else if(a==='ref-select'){state.ref=v;refreshSidebar();persist();hydrateReference(state.refs.find(r=>r.key===v))}else if(a==='dismiss-peek')clearPeek();else if(a==='float-ref')floatRef(v);else if(a==='close-float')b.closest('.floatref')?.remove();else if(a==='page-jump'){const at=v.lastIndexOf(':');jumpPage(v.slice(0,at),Number(v.slice(at+1)))}else if(a==='listen')listen(v);});
+document.addEventListener('click',async e=>{const citation=e.target.closest('[data-ref-key]');if(citation){showPeek(citation);return}const mark=e.target.closest('[data-annotation]');if(mark){showNoteEditor(mark,mark.dataset.annotation);return}const b=e.target.closest('[data-action]');if(!b||e.target.closest('.joining-detail'))return;const a=b.dataset.action,v=b.dataset.value;if(a==='orders-open'){state.caseId=ds(v)?.caseId;openDoc(v)}else if(a==='orders-reset'){state.ordersQuery='';state.orderKind='';render();app.querySelector('#orders-search')?.focus()}else if(a==='orders-retry'){try{courtOrders=await sourceJSON('data/court-orders.json');registerCourtOrders()}catch{courtOrders.error=true}render()}else if(a==='application-reset'){state.query='';state.applicationOutcome='';state.applicationRelief='';render();app.querySelector('#case-search')?.focus()}else if(a==='qp'){state.qpIndex=Number(v);render();app.querySelector('.qp-tabs [aria-pressed="true"]')?.focus({preventScroll:true})}else if(a==='clear-term'){state.termArea='';state.query='';state.argumentMonth='';render();app.querySelector('#case-search')?.focus()}else if(a==='participation'){state.participation=v;render()}else if(a==='workspace'){if(state.route==='reader'&&state.workspaceId===v){minimizeReader()}else{rememberReaderReturn();switchWorkspace(v);state.caseId=v;route('reader')}}else if(a==='workspace-minimize'){minimizeReader()}else if(a==='workspace-close'){storePositions();const wasActive=state.workspaceId===v;delete state.workspaces[v];if(wasActive){state.workspaceId=null;state.tabs=[];state.active=null;state.split=null;if(state.route==='reader'){minimizeReader();return}}render()}else if(a==='opinion-open'){const pos=v.lastIndexOf('|'),id=v.slice(0,pos),page=Number(v.slice(pos+1));openDoc(id);await ensureDoc(id);jumpPage(id,page)}else if(a==='case-section'){showCaseSection(v,true)}else if(a==='entity'){const pos=v.indexOf('|');state.profileType=v.slice(0,pos);state.profileName=v.slice(pos+1);state.profileTerm='all';state.participation='all';route('profile')}else if(a==='pdf-toggle'){state.pdfDocs=state.pdfDocs||[];state.pdfDocs=state.pdfDocs.includes(v)?state.pdfDocs.filter(x=>x!==v):[...state.pdfDocs,v];rememberDocumentFormat(v,state.pdfDocs.includes(v));render()}else if(a==='route'){state.entityQuery='';if(v==='cases')openTerm(currentTerm.term,false);else {if(v==='applications'){state.query='';state.applicationStatus='';state.applicationTerm=state.applicationTerm||currentTerm.term}route(v)}}else if(a==='case'){state.caseSection='Decision';state.qpIndex=0;state.caseId=v;state.group='All';state.docQuery='';route('case')}else if(a==='open')openDoc(v);else if(a==='activate'){if(state.split&&[state.active,state.split].includes(v)){focusReaderPane(v)}else{storePositions();if(state.split){const replaced=b.closest('.pane')?.dataset.pane||state.active;const other=[state.active,state.split].find(id=>id!==replaced);state.paneOrder=(state.paneOrder||[state.active,state.split]).map(id=>id===replaced?v:id);state.split=other}state.active=v;render()}focusActiveTab()}else if(a==='close-tab'){storePositions();const idx=state.tabs.indexOf(v);state.tabs=state.tabs.filter(id=>id!==v);if(state.active===v)state.active=state.tabs[Math.min(idx,state.tabs.length-1)]||null;if(state.split===v)state.split=null;render();focusActiveTab()}else if(a==='tool'){state.side=!(state.side&&state.tool===v);state.tool=v;render()}else if(a==='toggle-side'){state.side=!state.side;render()}else if(a==='close-side'){state.side=false;render()}else if(a==='single'){state.split=null;render()}else if(a==='split-doc')openDoc(v,{split:true});else if(a==='swap'){[state.active,state.split]=[state.split,state.active];render()}else if(a==='save'){toggleFollow(v)}else if(a==='group'){state.group=v;render()}else if(a==='month'){state.month=v;state.calendarLimit=14;render()}else if(a==='more-events'){state.calendarLimit=1000;render()}else if(a==='highlight')addAnnotation(v);else if(a==='comment')addAnnotation('yellow',true);else if(a==='dismiss-selection'){selection=null;overlays.querySelector('.selection-tools')?.remove()}else if(a==='delete-note'){removeNote(v)}else if(a==='note-color'){const [id,col]=v.split(':');const n=state.notes.find(n=>n.id===id);if(n){n.color=col;overlays.querySelectorAll('.note-editor .swatch').forEach(b=>{const active=b.dataset.value===v;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});if(state.route==='reader'){refreshDocuments();refreshSidebar();persist()}else render()}}else if(a==='goto-note')goNote(v);else if(a==='page-note'){if(!state.active)return;const p=app.querySelector(`.doc-scroll[data-doc="${CSS.escape(state.active)}"]`);const n={id:crypto.randomUUID(),docId:state.active,sourceDocId:annotationSourceId(state.active),page:Number(p?visiblePage(p):0),anchors:[],quote:'',comment:'',color:'yellow',createdAt:new Date().toISOString()};state.notes.push(n);state.focusedNote=n.id;state.tool='notes';state.side=true;render();const editor=app.querySelector(`[data-note-edit="${n.id}"]`);editor?.scrollIntoView({block:'nearest'});editor?.focus();scheduleMargins()}else if(a==='export')exportNotes();else if(a==='retry-document'){await ensureDoc(v)}else if(a==='open-reference'){const ref=refsIndex.get(v)||state.refs.find(r=>r.key===v);if(ref){const m=materialFor(ref);if(m.doc){openDoc(m.doc.id);if(m.targetPage>=0)jumpPage(m.doc.id,m.targetPage)}}}else if(a==='keep-ref')keepRef(v);else if(a==='ref-select'){state.ref=v;refreshSidebar();persist();hydrateReference(state.refs.find(r=>r.key===v))}else if(a==='dismiss-peek')clearPeek();else if(a==='float-ref')floatRef(v);else if(a==='close-float')b.closest('.floatref')?.remove();else if(a==='page-jump'){const at=v.lastIndexOf(':');jumpPage(v.slice(0,at),Number(v.slice(at+1)))}else if(a==='listen')listen(v);});
 let searchTimer;document.addEventListener('input',e=>{const t=e.target;if(['entity-search','case-search','doc-search','orders-search'].includes(t.id)){const key={'entity-search':'entityQuery','case-search':'query','doc-search':'docQuery','orders-search':'ordersQuery'}[t.id];state[key]=t.value;clearTimeout(searchTimer);if(e.isComposing)return;searchTimer=setTimeout(()=>{if(!t.isConnected)return;refreshSearchResults(t)},120)}else if(t.dataset.noteEdit){const n=state.notes.find(n=>n.id===t.dataset.noteEdit);if(n){n.comment=t.value;persist();document.querySelectorAll(`[data-annotation="${n.id}"]`).forEach(m=>m.classList.toggle('has-comment',!!n.comment));scheduleMargins();const status=t.closest('.note-card')?.querySelector('.note-save-state');if(status)status.textContent=noteSaveLabel()}}else if(t.id==='text-size'){state.textSize=Number(t.value);document.documentElement.style.setProperty('--reader-size',state.textSize+'px');scheduleMargins();persist()}});
-document.addEventListener('change',e=>{const t=e.target;if(['orders-term','order-kind','orders-sort'].includes(t.id)){state[{'orders-term':'ordersTerm','order-kind':'orderKind','orders-sort':'ordersSort'}[t.id]]=t.value;if(t.id==='orders-term')state.orderKind='';render();app.querySelector('#'+t.id)?.focus({preventScroll:true})}else if(t.id==='application-relief'||t.id==='application-outcome'){state[t.id==='application-relief'?'applicationRelief':'applicationOutcome']=t.value;render();app.querySelector('#'+t.id)?.focus({preventScroll:true})}else if(t.id==='application-sort'){state.applicationSort=t.value;render();app.querySelector('#application-sort')?.focus({preventScroll:true})}else if(t.id==='term-view-select'){state.termView=t.value;render()}else if(t.id==='sitting-select'){state.sitting=t.value;render()}else if(t.id==='term-area'){state.termArea=t.value;render()}else if(t.id==='profile-term'){state.profileTerm=t.value;render();app.querySelector('#profile-term')?.focus({preventScroll:true})}else if(t.id==='page-markers'){state.pageMarkers=t.checked;refreshDocuments();persist()}else if(t.id==='margin-notes'){state.marginNotes=t.checked;refreshDocuments();persist()}else if(t.id==='argument-month'){state.argumentMonth=t.value;render()}else if(t.id==='admin-toggle'){state.includeAdmin=t.checked;render()}else if(t.id==='case-sort'){state.sort=t.value;render()}else if(t.id==='side-group'){state.docGroup=t.value;refreshSidebar();persist()}else if(t.id==='split-select'&&t.value)openDoc(t.value,{split:true});else if(t.dataset.pageInput)jumpPage(t.dataset.pageInput,Number(t.value)-1);});
+document.addEventListener('change',e=>{const t=e.target;if(['orders-term','order-kind','orders-sort'].includes(t.id)){state[{'orders-term':'ordersTerm','order-kind':'orderKind','orders-sort':'ordersSort'}[t.id]]=t.value;if(t.id==='orders-term')state.orderKind='';render();app.querySelector('#'+t.id)?.focus({preventScroll:true})}else if(t.id==='application-relief'||t.id==='application-outcome'){state[t.id==='application-relief'?'applicationRelief':'applicationOutcome']=t.value;render();app.querySelector('#'+t.id)?.focus({preventScroll:true})}else if(t.id==='application-sort'){state.applicationSort=t.value;render();app.querySelector('#application-sort')?.focus({preventScroll:true})}else if(t.id==='term-area'||t.id==='argument-month'){state[t.id==='term-area'?'termArea':'argumentMonth']=t.value;render();app.querySelector('#'+t.id)?.focus({preventScroll:true})}else if(t.id==='profile-term'){state.profileTerm=t.value;render();app.querySelector('#profile-term')?.focus({preventScroll:true})}else if(t.id==='page-markers'){state.pageMarkers=t.checked;refreshDocuments();persist()}else if(t.id==='margin-notes'){state.marginNotes=t.checked;refreshDocuments();persist()}else if(t.id==='admin-toggle'){state.includeAdmin=t.checked;render()}else if(t.id==='case-sort'){state.sort=t.value;render()}else if(t.id==='side-group'){state.docGroup=t.value;refreshSidebar();persist()}else if(t.id==='split-select'&&t.value)openDoc(t.value,{split:true});else if(t.dataset.pageInput)jumpPage(t.dataset.pageInput,Number(t.value)-1);});
 document.addEventListener('pointerup',e=>{if(e.target.closest('.document-body,.pdf-document'))setTimeout(readSelection,20)});
 // Mobile selection handles can change a range after pointerup. Wait for
 // movement to settle and never replace the toolbar while it has focus.
@@ -1363,7 +1469,8 @@ function peopleDirectory(type, entries, title) {
     return `<a class="directory-card" href="${esc(url)}" aria-label="${esc(e.name)}">${people ? personImage(e.name,'directory-portrait') : ''}<div><strong>${esc(e.name)}</strong>
       ${role?`<span>${esc(role)}</span>`:''}<small>${esc(detail)}</small></div></a>`;
   }).join('');
-  return `<main class="main directory-page"><header class="collection-title"><h1>${esc(title)}</h1>${type==='amici'?'<p>Amici are people or organizations who file briefs without being parties to a case.</p>':type==='advocates'?'<p>Lawyers who have argued before the Court in this collection.</p>':''}</header><div class="filterbar"><input id="entity-search" type="search" aria-label="Find ${esc(title)}" placeholder="Find ${esc(title.toLowerCase())}" value="${esc(state.entityQuery||'')}"></div>
+  const search=`<div class="filterbar"><input id="entity-search" type="search" aria-label="Find ${esc(title)}" placeholder="Find ${esc(title.toLowerCase())}" value="${esc(state.entityQuery||'')}"></div>`;
+  return `<main class="main directory-page"><header class="collection-title"><h1>${esc(title)}</h1>${type==='justices'?search:''}${type==='amici'?'<p>Amici are people or organizations who file briefs without being parties to a case.</p>':type==='advocates'?'<p>Lawyers who have argued before the Court in this collection.</p>':''}</header>${type==='justices'?'':search}
     <div class="people-directory ${people?'with-portraits':''} ${type==='justices'?'justice-directory':type+'-directory'}">${cards||'<p class="empty" role="status">No matches. Try part of a name or <button data-action="reset-directory">clear the search</button>.</p>'}</div></main>`;
 }
 function amicusArt(){return '<figure class="amicus-art" aria-hidden="true"><img src="images/amici-art/amicus-briefs.webp" alt="" width="512" height="512" loading="lazy"></figure>'}
@@ -1486,11 +1593,16 @@ function questionHTML(raw){if(!raw)return '<p class="qp-text">See the petition f
 
 
 
-function homePage(){return renderHome(homepageContent(),featuredCaseIndex,personalLinks())}
+function homePage(){return renderHome(homepageContent(),featuredPositions)}
 function workspaceDock(){const entries=Object.entries(state.workspaces||{}).filter(([id,w])=>caseMap.has(id)&&w.tabs?.some(tab=>docs.has(tab)));return entries.length?`<nav class="workspace-dock" aria-label="Reading"><span class="workspace-dock-label">Reading</span>${entries.map(([id,w])=>`<div class="workspace-task ${state.route==='reader'&&state.workspaceId===id?'active':''}">${button(`<span>${esc(caseMap.get(id).name)}</span>`,'workspace',id,'workspace-resume',`aria-label="${state.route==='reader'&&state.workspaceId===id?'Minimize':'Resume'} ${esc(caseMap.get(id).name)}" title="${esc(caseMap.get(id).name+'\n'+w.tabs.map(t=>documentLabel(ds(t))).join('\n'))}"`)}${button(icon('close'),'workspace-close',id,'workspace-close',`aria-label="Close reader for ${esc(caseMap.get(id).name)}"`)}</div>`).join('')}</nav>`:''}
 function saveWorkspace(){if(!state.workspaceId)return;state.workspaces=state.workspaces||{};if(!state.tabs.length){delete state.workspaces[state.workspaceId];return}state.workspaces[state.workspaceId]=Object.fromEntries(workspaceFields.map(k=>[k,structuredClone(state[k]??(k==='tabs'||k==='refs'||k==='pdfDocs'?[]:null))]))}
 function switchWorkspace(id){if(state.workspaceId===id)return;saveWorkspace();const w=state.workspaces[id]||{tabs:[],active:null,split:null,refs:[],ref:null,side:false,tool:'info',docGroup:'All',pdfDocs:[],tabCases:{}};state.workspaceId=id;for(const k of workspaceFields)state[k]=structuredClone(w[k]??(k==='tabs'||k==='refs'||k==='pdfDocs'?[]:k==='tabCases'?{}:null));state.caseId=id}
-function locationKey(){const q=new URLSearchParams();let path=state.route;if(path==='cases'){if(state.termView==='all')q.set('view','all');else{if(state.termExplicit)q.set('term',state.browseTerm);if(state.termChooserOpen)q.set('view','terms')}if(state.sitting)q.set('sitting',state.sitting);if(state.termArea)q.set('area',state.termArea)}if(path==='orders'){q.set('term',state.ordersTerm||currentTerm.term);if(state.ordersQuery)q.set('q',state.ordersQuery);if(state.orderKind)q.set('type',state.orderKind)}if(path==='applications'){
+function locationKey(){const q=new URLSearchParams();let path=state.route;if(path==='cases'){
+ if(state.termView==='all')q.set('view','all');
+ else if(state.termExplicit)q.set('term',state.browseTerm);
+ if(state.termArea)q.set('area',state.termArea);
+ if(state.argumentMonth)q.set('month',state.argumentMonth);
+}if(path==='orders'){q.set('term',state.ordersTerm||currentTerm.term);if(state.ordersQuery)q.set('q',state.ordersQuery);if(state.orderKind)q.set('type',state.orderKind)}if(path==='applications'){
  if(state.applicationTerm)q.set('term',state.applicationTerm);
  if(state.applicationRelief)q.set('relief',state.applicationRelief);
  if(state.applicationOutcome)q.set('outcome',state.applicationOutcome)}
@@ -1509,7 +1621,16 @@ function syncLocation(replace=false){
  else history.pushState(entry,'',next);
 }
 function decodeRoutePart(part){try{return decodeURIComponent(part)}catch{return part}}
-function readLocation(){const [path,query='']=location.hash.replace(/^#\/?/,'').split('?'),parts=path.split('/').map(decodeRoutePart),q=new URLSearchParams(query);state.route=['home','about','terms','orders','applications','cases','case','reader','profile','areas','justices','advocates','amici','library'].includes(parts[0])?parts[0]:'home';if(state.route==='cases'||state.route==='terms'){const year=Number(state.route==='terms'?parts[1]:q.get('term'));state.termExplicit=termYears().includes(year);state.termChooserOpen=q.get('view')==='terms'||state.route==='terms'&&!parts[1];state.route='cases';state.browseTerm=state.termExplicit?year:termYears()[0];state.sitting=q.get('sitting')||defaultSitting(state.browseTerm);state.termView=q.get('view')==='all'?'all':'sittings';state.argumentMonth='';state.termArea=q.get('area')||''}if(state.route==='orders'){state.ordersTerm=Number(q.get('term'))||currentTerm.term;state.ordersQuery=q.get('q')||'';state.orderKind=q.get('type')||''}if(state.route==='applications'){const year=Number(q.get('term'));state.applicationTerm=q.get('term')==='all'?'all':termYears(true).includes(year)?year:currentTerm.term;state.termChooserOpen=false;state.applicationStatus='';state.applicationOutcome=q.get('outcome')||'';state.applicationRelief=q.get('relief')||'';state.query=q.get('q')||''}if(state.route==='case'){
+function readLocation(){const [path,query='']=location.hash.replace(/^#\/?/,'').split('?'),parts=path.split('/').map(decodeRoutePart),q=new URLSearchParams(query);state.route=['home','about','terms','orders','applications','cases','case','reader','profile','areas','justices','advocates','amici','library'].includes(parts[0])?parts[0]:'home';if(state.route==='cases'||state.route==='terms'){
+ const year=Number(state.route==='terms'?parts[1]:q.get('term'));
+ state.termExplicit=termYears().includes(year);
+ const archive=q.get('view')==='all'||(!state.termExplicit&&(q.get('view')==='terms'||state.route==='terms'));
+ state.route='cases';
+ state.browseTerm=state.termExplicit?year:termYears()[0];
+ state.termView=archive?'all':'sittings';
+ state.argumentMonth=q.get('month')||'';
+ state.termArea=q.get('area')||'';
+}if(state.route==='orders'){state.ordersTerm=Number(q.get('term'))||currentTerm.term;state.ordersQuery=q.get('q')||'';state.orderKind=q.get('type')||''}if(state.route==='applications'){const year=Number(q.get('term'));state.applicationTerm=q.get('term')==='all'?'all':termYears(true).includes(year)?year:currentTerm.term;state.applicationStatus='';state.applicationOutcome=q.get('outcome')||'';state.applicationRelief=q.get('relief')||'';state.query=q.get('q')||''}if(state.route==='case'){
  if(!caseMap.has(parts[1])){state.route='cases';state.query=parts[1]||'';state.termView='all';state.termArea='';return}
  state.caseId=parts[1];if(getCase()?.collectionOnly)state.route='orders';state.caseSection=q.get('section')||'Decision'}if(state.route==='profile'){state.profileType=['areas','justices','advocates','amici'].includes(parts[1])?parts[1]:'justices';state.profileName=parts[2]||'';state.profileTerm=termYears().includes(Number(q.get('term')))?q.get('term'):'all';state.participation='all'}explicitTarget=null;
  if(state.route==='reader'){
@@ -2609,8 +2730,10 @@ function searchSection(id,label,content){
  return content?`<section class="search-group" aria-labelledby="search-${id}"><h3 id="search-${id}">${esc(label)}</h3>${content}</section>`:'';
 }
 function globalSearchResults(query){
- const q=query.trim().toLowerCase(),normalized=q.replace(/[^a-z0-9]/g,'');if(!q)return '';
- const matches=cases.filter(c=>!c.collectionOnly&&([c.name,...(c.aliases||[])].some(name=>name.toLowerCase().includes(q))||normalized&&String(c.docket).replace(/[^a-z0-9]/gi,'').toLowerCase().includes(normalized)));
+ const q=query.trim().toLowerCase();
+ if(!q)return '';
+ const matchesCase=caseMatcher(q);
+ const matches=cases.filter(c=>!c.collectionOnly&&matchesCase(c));
  let html='';
  for(const [merits,id,label] of [[true,'merits','Merits Docket'],[false,'non-merits','Other Applications & Cases']]){
   const hits=matches.filter(c=>isMeritsDocket(c)===merits);
@@ -2642,7 +2765,7 @@ function showGlobalSearch(trigger=document.activeElement,previous=null){
  dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)(trigger.getClientRects().length?trigger:[...app.querySelectorAll('[data-action=global-search]')].find(e=>e.getClientRects().length))?.focus({preventScroll:true})});dialog.showModal();input.focus();
  if(previous){results.scrollTop=previous.top;results.querySelectorAll('.search-result')[previous.index]?.focus({preventScroll:true})}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b?.dataset.action==='global-search')showGlobalSearch(b);if(b?.dataset.action==='home-sitting'){state.sitting=b.dataset.value;state.termView='sittings';state.query='';state.termArea='';state.argumentMonth='';route('cases')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b?.dataset.action==='global-search')showGlobalSearch(b)});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action="next-quote"]');if(!b)return;const name=b.dataset.value,quotes=justiceQuotes[name]||[];if(quotes.length<2)return;quoteChoices.set(name,((quoteChoices.get(name)||0)+1)%quotes.length);b.closest('.justice-voice').outerHTML=justiceVoice(name)});
 
@@ -2745,7 +2868,7 @@ let pdfResizeTimer;window.addEventListener('resize',()=>{clearTimeout(pdfResizeT
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b?.dataset.action==='browse-term')openTerm(b.dataset.value);});
 
 function closeSiteMenus(target) {
-  for (const menu of document.querySelectorAll('.library-actions[open], .explore-menu[open], .account-menu[open], .mobile-menu[open]')) {
+  for (const menu of document.querySelectorAll('.library-actions[open], .press details[open]')) {
     if (!menu.contains(target)) menu.open = false;
   }
 }
@@ -2754,19 +2877,21 @@ document.addEventListener('focusin', event => closeSiteMenus(event.target));
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   if(readerMenu){event.preventDefault();closeReaderMenu(true);}
-  for (const menu of document.querySelectorAll('.library-actions[open], .explore-menu[open], .account-menu[open], .mobile-menu[open]')) {
+  for (const menu of document.querySelectorAll('.library-actions[open], .press details[open]')) {
     menu.open = false; menu.querySelector('summary')?.focus();
   }
 });
 document.addEventListener('click', event => {
   const control = event.target.closest('[data-action="feature-step"]');
   if (control) {
-    const count = homepageContent().featured.length;
-    featuredCaseIndex = (featuredCaseIndex + Number(control.dataset.value) + count) % count;
-    document.querySelector('.front-feature').innerHTML = featuredCaseCard();
-    document.querySelector('.front-feature [data-value="'+control.dataset.value+'"]')?.focus({preventScroll:true});
+    const feature=control.closest('[data-feature]');
+    const kind=feature.dataset.feature;
+    const items=homepageContent()[kind], direction=Number(control.dataset.value);
+    featuredPositions[kind]=(featuredPositions[kind]+direction+items.length)%items.length;
+    feature.innerHTML=renderFeature(kind,items,featuredPositions[kind]);
+    feature.querySelector('[data-value="'+direction+'"]')?.focus({preventScroll:true});
   }
-  const action = event.target.closest('.library-actions button');
+  const action = event.target.closest('.library-actions button,.resume-menu button');
   if (action) action.closest('details').open = false;
 });
 
@@ -2819,15 +2944,24 @@ function joiningNote(o,name){
  const part=direct?.[1]||(limited&&limited[2].includes(surname)?limited[1]:null);
  return part?` <small>(${esc(part.trim())})</small>`:'';
 }
-function votePortraits(c){const vote=verifiedVotes[c.id];if(!vote)return '';return `<div class="vote-portraits" aria-label="Court votes">${vote.groups.map(g=>{const minority=/dissent|against/i.test(g.label);return `<div class="vote-coalition ${minority?'minority':'majority'}"><span>${minority?(/in part/i.test(g.label)?'Partial Dissent':'Dissent'):/not participat|recus/i.test(g.label)?'Not Participating':vote.groups.length===1?'Unanimous':'Majority'}</span><div>${g.names.map(n=>button(portrait(n,'vote-face'),'entity','justices|'+n,'vote-person',`aria-label="${esc(n+' · '+g.label)}"`)).join('')}</div></div>`}).join('')}</div>`}
+function votePortraits(c) {
+ const vote=verifiedVotes[c.id], label=vote?.label||c.decision?.vote;
+ if (!label) return '';
+ const groups=vote?.groups||[];
+ return `<div class="vote-portraits">
+  <p>Court vote <strong>${esc(label)}</strong></p>
+  ${groups.map(g=>`<div class="vote-coalition">
+   ${groups.length>1?`<span>${esc(g.label)}</span>`:''}
+   <div>${g.names.map(n=>button(portrait(n,'vote-face'),'entity','justices|'+n,'vote-person',`title="${esc(n)}" aria-label="${esc(n+' - '+g.label)}"`)).join('')}</div>
+  </div>`).join('')}
+ </div>`;
+}
 function focusReaderPane(id){if(!state.split||![state.active,state.split].includes(id)||id===state.active)return;state.paneOrder=[...document.querySelectorAll('.pane')].map(p=>p.dataset.pane);[state.active,state.split]=[state.split,state.active];document.querySelectorAll('[data-tab-id]').forEach(t=>{t.classList.toggle('selected',t.dataset.tabId===id);t.classList.toggle('in-split',t.dataset.tabId===state.split);t.querySelector('[data-action=activate]')?.setAttribute('aria-pressed',String(t.dataset.tabId===id))});document.querySelectorAll('.pane').forEach(p=>{p.classList.toggle('is-focused',p.dataset.pane===id);p.setAttribute('aria-label',(p.dataset.pane===id?'Active document: ':'Document: ')+tabLabel(ds(p.dataset.pane)))});refreshSidebar();refreshPlayback();saveWorkspace();persist();syncLocation()}
 for(const name of ['pointerdown','focusin'])document.addEventListener(name,event=>{const pane=event.target.closest('.pane');if(pane)focusReaderPane(pane.dataset.pane)});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-action]'),a=b?.dataset.action,v=b?.dataset.value;
- if(a==='browse-mode'){state.termView=v==='all'?'all':'sittings';state.termChooserOpen=v!=='all';state.argumentMonth='';render()}
- if(a==='broaden-cases'){state.termView='all';state.termChooserOpen=false;state.termArea='';state.argumentMonth='';render();app.querySelector('#case-search')?.focus()}
+ if(a==='broaden-cases'){state.termView='all';state.termArea='';state.argumentMonth='';render();app.querySelector('#case-search')?.focus()}
  if(a==='reset-directory'){state.entityQuery='';render();app.querySelector('#entity-search')?.focus()}
- if(a==='court-toggle'){state.courtExpanded=!state.courtExpanded;render();document.querySelector('.court-toggle')?.focus({preventScroll:true});persist()}
  if(a==='playback-expand'){if(!track)listenerOpener=b;playbackOptionsOpen=false;playbackExpanded=!playbackExpanded;refreshPlayback();document.querySelector('[data-action=playback-expand]')?.focus({preventScroll:true})}
  if(a==='edited-heading'){const article=app.querySelector(`.doc-scroll[data-doc="${CSS.escape(state.active)}"] .document-body`);article?.querySelectorAll('.reader-section-heading')[Number(b.dataset.value)]?.scrollIntoView({block:'center'});}
 
@@ -3093,7 +3227,7 @@ function showSignIn(intent=null){
     };
     overlays.append(dialog);dialog.showModal();return;
   }
-  const why=intent?.action==='save'?'Sign in to follow this case in My Docket.':
+  const why=intent?.action==='save'?'Sign in to add this case to My Docket.':
     intent?'Sign in to keep this note with the passage.':'Sign in to sync My Docket, notes and reading and listening progress across devices.';
   dialog.innerHTML=close+`<h2 id="account-title">Sign in to Decisum</h2><p id="account-why">${why} You can read and listen without an account.</p>
     <button type="button" class="outline account-google" autofocus>Continue with Google</button>
@@ -3158,11 +3292,16 @@ document.addEventListener('click',async event=>{
   }
 },true);
 
-// Keep the case-document categories in a single accessible horizontal row.
-function revealMaterialSection(button){const nav=button?.closest('.document-sections');if(!nav)return;const b=button.getBoundingClientRect(),r=nav.getBoundingClientRect();if(b.left<r.left)nav.scrollLeft-=r.left-b.left;if(b.right>r.right)nav.scrollLeft+=b.right-r.right}
-document.addEventListener('focusin',event=>{if(event.target.matches?.('.document-sections button'))revealMaterialSection(event.target)});
-document.addEventListener('keydown',event=>{const nav=event.target.closest?.('.document-sections');if(!nav||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const buttons=[...nav.querySelectorAll('button')],current=buttons.indexOf(document.activeElement),index=event.key==='Home'?0:event.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,current+(event.key==='ArrowRight'?1:-1)));event.preventDefault();buttons[index]?.focus({preventScroll:true});revealMaterialSection(buttons[index])});
-document.addEventListener('click',event=>{const b=event.target.closest('[data-action="case-section"]');if(b){const active=document.querySelector('.document-sections .active');active?.focus({preventScroll:true});revealMaterialSection(active)}});
+function showCaseSection(section,jump=false){
+ state.caseSection=section;
+ render();
+ const view=app.querySelector('#case-materials');
+ if(jump)view?.scrollIntoView({block:'start'});
+ view?.querySelector('select,button,a')?.focus({preventScroll:true});
+}
+document.addEventListener('change',event=>{
+ if(event.target.id==='material-section')showCaseSection(event.target.value);
+});
 
 // Inline reference spans wrap like prose and retain button keyboard activation.
 document.addEventListener('keydown',event=>{const ref=event.target.closest?.('.citation[role="button"][data-ref-key]');if(ref&&['Enter',' '].includes(event.key)){event.preventDefault();showPeek(ref)}});

@@ -9,28 +9,20 @@ body:not(.reader-mode) #app>.app-header{flex:none;position:relative;top:auto}
 body:not(.reader-mode) #app>.main{flex:1 1 0;min-height:0;width:100%;margin:0 auto;overflow:auto;overscroll-behavior:contain}
 body:not(.reader-mode) #app>.workspace-dock{position:static;flex:none}
 html,body,body *{scrollbar-width:thin;scrollbar-color:var(--nf-rule) transparent}
-.front-recent .front-event{padding-inline:10px;border-radius:6px}.front-event:hover{background:var(--nf-sheet)}
-.front-feature header{width:100%;display:flex;align-items:center;justify-content:space-between}
-.carousel-controls{display:flex;gap:4px}.carousel-controls button{display:grid;place-items:center;background:#ffffffa8;border:1px solid var(--nf-rule);border-radius:50%;width:32px;height:32px;padding:0}
-.feature-content{margin-block:auto;padding-block:14px;display:grid;justify-items:start}.feature-topic{color:var(--nf-muted);font-size:12px}
-.front-feature .feature-case{margin:6px 0 0}.feature-open{font-size:13px;display:inline-flex;gap:7px;align-items:center}
 .main.term-page .term-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
-.term-heading h1{margin:0}.term-segment{display:inline-flex;align-items:center;border-radius:7px;background:var(--nf-wash);padding:3px}
-.term-segment button{font:500 13px/1.35 "Source Sans 3",system-ui;padding:6px 12px;background:transparent;border-radius:5px}
-.term-segment button.active{background:#fff;color:var(--nf-plum);box-shadow:0 1px 4px #53354829}
+.term-heading h1{margin:0}
 .register-controls{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px;gap:7px}
 .register-controls input{flex:3 1 250px;width:auto;min-width:min(100%,225px)}
 .register-controls select{flex:1 1 130px;min-width:0}.register-meta time{color:var(--nf-accent);font-variant-numeric:tabular-nums}
 .register-sitting header{padding-top:5px}
 .about-page,.terms-archive{max-width:1320px}
-.archive-bench{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}.archive-bench .bench-person{font-size:11px;line-height:1.25}.archive-portrait{height:62px;width:100%;margin:0}.archive-portrait img{height:100%;width:100%;object-fit:contain}
 .about-page>header,.about-page>section{max-width:820px;margin:auto}.about-page>header{padding:15px 0}.about-page p{line-height:1.6}.about-page>section{padding:18px 0}.about-page h2{font:25px "Spectral",Georgia}.about-credits{border-top:1px solid var(--line)}.about-credits ul{padding-left:18px}.about-credits li{margin:5px 0;font-size:13px;line-height:1.5}
 .case-page .case-hero{padding-bottom:16px}.case-workbench{min-width:0;display:flex;flex-direction:column;gap:12px}.case-page .case-materials{height:auto;min-height:0;position:static}.material-scroll{flex:0 1 auto;scrollbar-gutter:auto}
 .case-timeline{background:var(--nf-wash);border-radius:10px;padding:14px 18px;color:var(--nf-plum)}.case-timeline h2{font:20px/1.15 "Spectral",Georgia,serif;margin:0 0 12px}
 .case-timeline ol{display:flex;list-style:none;gap:0;margin:0;padding:0;flex-wrap:wrap}
 .case-timeline li{display:grid;gap:3px;flex:1 0 90px;border-inline-start:1px solid var(--nf-rule);padding-inline:12px}.case-timeline li:first-child{border:0;padding-left:0}
 .case-timeline li span{font-size:12px;font-weight:600}.case-timeline time{font-size:12px;color:var(--nf-muted)}
-.case-page .material-top,.case-page .document-sections{flex:none}.case-page .document-sections{flex-wrap:wrap}
+.case-page .material-top{flex:none}
 .case-page .docrow{margin:0}.case-page .doc-main,.case-page .with-profile .doc-main{width:100%;height:100%;min-height:0;justify-content:flex-start;gap:6px;padding:11px 13px}
 .case-page .docrow .doc-title{font:17px/1.25 "Spectral",Georgia,serif}.case-page .docrow .meta{font-size:11px;line-height:18px;margin:0}.case-page .docrow .meta:empty{display:none}
 .case-page .docrow .amicus-profile{bottom:11px;right:12px;padding:0 2px;line-height:18px}.case-page .document-shelf{align-items:start;gap:7px}
@@ -47,17 +39,13 @@ html,body,body *{scrollbar-width:thin;scrollbar-color:var(--nf-rule) transparent
 }
 @media(max-width:860px){
  .case-desktop .case-canvas{display:flex;flex-direction:column;gap:12px}.case-summary-scroll,.case-workbench{width:100%;overflow:visible}.case-page .material-scroll{max-height:none;overflow:visible}
- .archive-term{grid-template-columns:1fr}.archive-bench{grid-template-columns:repeat(5,minmax(0,1fr))}
  .register-controls{flex-wrap:wrap}.case-timeline li{padding-block:3px}
 }
 @media(max-width:620px){
- .app-header .app-nav>button,.app-header .explore-menu>summary{padding:9px 5px;font-size:11px}.app-header .app-nav{gap:0;justify-content:space-between}
- .archive-banner{grid-template-columns:1fr}.archive-banner img{height:110px;grid-row:1}.archive-bench{grid-template-columns:repeat(3,minmax(0,1fr))}
- .archive-term{padding:12px}.register-controls input{flex-basis:100%}.term-segment button{font-size:12px}.case-timeline ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px}.case-timeline li:nth-child(odd){padding-left:0;border:0}
+ .app-header .app-nav>button,.app-header .explore-menu>summary{padding:9px 5px;font-size:11px}.app-header .app-nav{gap:0;justify-content:space-between}.register-controls input{flex-basis:100%}.case-timeline ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:9px}.case-timeline li:nth-child(odd){padding-left:0;border:0}
 }
 /* Use the same control geometry in the catalog, profile and reader views. */
 #app select:not([multiple]):not([size]){appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6' fill='none' stroke='%23445976' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:14px;background-position:right 11px center;padding-left:11px;padding-right:34px}
-.front-court header a{padding:6px 9px;border-radius:5px}.front-court header a:hover,.front-court header a:focus-visible{color:var(--nf-plum);background-color:var(--nf-wash);text-decoration:none}
 #app .illustrated-portrait img{object-position:center center!important;object-fit:contain!important}
 .companion-line{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;margin-top:6px}.companion-line .case-link{font:inherit;color:var(--nf-accent);padding:1px 2px}.companion-line .case-link:hover{text-decoration:none}
 .people-directory{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:10px;align-items:stretch;grid-auto-rows:1fr}

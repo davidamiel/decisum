@@ -95,7 +95,7 @@ async function checkDiscovery({page,visit}){
   await visit('case/26A841');
   await page.locator('.case-timeline time[datetime="2026-12-11"]').waitFor();
   await visit('case/24-351');
-  await page.locator('[data-action=case-section][data-value=Amicus]').press('Enter');
+  await page.locator('#material-section').selectOption('Amicus');
   await page.locator('.amicus-profile').first().waitFor();
   await visit('cases');
   await page.locator('#term-dropdown').selectOption('2025');
