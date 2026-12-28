@@ -24,6 +24,7 @@ const base=process.env.NINEFOLD_URL||'http://127.0.0.1:4173/ninefold/';
    if(!await p.evaluate(()=>!!window.axe))await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
    const violations=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes.slice(0,3).map(n=>n.target)]));
    console.log('Accessibility',route,JSON.stringify(violations));
+   for(const [rule,impact] of violations)if(['critical','serious'].includes(impact))errors.push(route+' '+rule);
   }
  }
  await p.goto(base+'#/case/25-459');

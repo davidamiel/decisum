@@ -171,10 +171,10 @@ body:not(.reader-mode) #app>.main.emergency-page{gap:14px}
 
 /* Compact, stable reader geometry. Selection changes color/weight, never width. */
 #app .tabbar .tab{display:grid;grid-template-columns:minmax(0,1fr) 28px;flex:0 1 240px;width:240px;min-width:0;max-width:240px;height:36px;min-height:36px;padding:0}
-#app .tabbar .tab>[role=tab]{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:36px;padding:0 9px}
+#app .tabbar .tab>[data-action=activate]{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:36px;padding:0 9px}
 #app .tabbar .tab>.close{position:static;opacity:1;visibility:visible;display:grid;place-items:center;width:28px;height:36px;padding:5px}
-#app .tabbar .tab.selected>[role=tab]{font-weight:600}
-#app .tabbar .tab:not(.selected)>[role=tab]{font-weight:400}
+#app .tabbar .tab.selected>[data-action=activate]{font-weight:600}
+#app .tabbar .tab:not(.selected)>[data-action=activate]{font-weight:400}
 #app .tabbar .tab[hidden]{display:none}
 #app .reader-top{height:44px;min-height:44px;max-height:44px;padding:0 10px;box-sizing:border-box;flex-shrink:0}
 #app .reader-top .reader-heading,#app .reader-top .reader-controls{margin:0;padding-block:0;min-height:0}

@@ -81,7 +81,7 @@ body.reader-mode #app .reader-shell[data-reader-theme=dark]{--r-paper:#192532;--
  border:0;border-right:1px solid var(--line);border-radius:0;padding:0 2px 0 12px;color:var(--muted);background:transparent
 }
 #app .reader-shell .tabbar .tab.selected,#app .reader-shell .tabbar .tab.selected:hover{background:var(--paper);color:var(--accent,var(--ink));box-shadow:inset 0 -2px var(--accent,var(--ink))}
-#app .reader-shell .tabbar .tab>[role=tab],#app .reader-shell .tabbar .tab.selected>[role=tab]{
+#app .reader-shell .tabbar .tab>[data-action=activate],#app .reader-shell .tabbar .tab.selected>[data-action=activate]{
  flex:1 1 auto;white-space:nowrap;text-align:left;display:block;text-overflow:ellipsis;overflow:hidden;
  padding:0 4px 0 0;min-height:38px;color:inherit;font:600 14px/1.25 var(--sans,system-ui);letter-spacing:0;background:transparent
 }
@@ -202,7 +202,7 @@ body.reader-mode #app .workspace-task :is(button,strong){color:var(--ink);font:5
  #app .reader-shell .sidebar{position:absolute;inset:47px 0 0 0;width:100%;max-width:none;height:auto;z-index:35;box-shadow:none;padding:0 4px}
  #app .reader-shell .workspace:has(.sidebar) .work-main{visibility:hidden}
  #app .reader-shell .tabbar{height:38px;min-height:38px}
- #app .reader-shell .tabbar .tab>[role=tab],#app .reader-shell .tabbar .tab.selected>[role=tab]{font-size:13px}
+ #app .reader-shell .tabbar .tab>[data-action=activate],#app .reader-shell .tabbar .tab.selected>[data-action=activate]{font-size:13px}
  #app .reader-shell .doc-scroll{scrollbar-gutter:auto}
  #app .reader-shell .doc-scroll:not(.pdf-scroll) .document-body{padding:22px 17px 70px!important}
  #app .reader-shell .doc-scroll:not(.pdf-scroll) .document-body.show-page-markers{padding-left:32px!important}

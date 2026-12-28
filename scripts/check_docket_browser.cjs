@@ -15,7 +15,8 @@ const fixture=read('scripts/fixtures/docket-firebase.js')+'\n'+
     for(const name of ['notes','saved','progress'])testing.deliver(name,[]);
     return {user:authMock.currentUser};
   };
-  window.mock=testing;`;
+  window.mock=testing;
+  setTimeout(()=>{if(!window.delaySession && !authMock.currentUser && testing.session)testing.signIn(null)},0);`;
 const output=process.env.DOCKET_EVIDENCE;
 const origin='http://127.0.0.1:3199/ninefold/';
 const run=async()=>{
@@ -27,7 +28,7 @@ const run=async()=>{
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,240))});
   const capture=async name=>{if(output){fs.mkdirSync(output,{recursive:true});await page.screenshot({path:path.join(output,name+'.png')})}};
-  await page.context().route('**/*',route=>{
+  const serve=route=>{
     const url=route.request().url();
     if(!url.startsWith(origin))return route.abort();
     const file=decodeURIComponent(new URL(url).pathname.slice('/ninefold/'.length))||'index.html';
@@ -39,7 +40,55 @@ const run=async()=>{
     }
     if(!fs.existsSync(dest)){console.error('Missing asset',file);return route.fulfill({status:404})}
     return route.fulfill({path:dest});
-  });
+  };
+  await page.context().route('**/*',serve);
+  async function verifyColdReader(mode){
+    const cold=await browser.newPage();
+    const key='court-reader-v1:reading:guest',doc='24-1016-2e002e493d99';
+    cold.setDefaultTimeout(10000);
+    cold.on('pageerror',e=>errors.push(e.message));
+    await cold.addInitScript(mode=>{
+      window.delaySession=true;
+      if(mode==='member-offline')localStorage.setItem('court-reader-v1:signed-in','yes');
+    },mode);
+    await cold.route('**/*',route=>{
+      const path=new URL(route.request().url()).pathname;
+      if(mode==='config-offline' && path.endsWith('firebase-config.json'))return route.abort();
+      if(mode.endsWith('sdk-offline')||mode==='member-offline'){
+        if(path.endsWith('vendor/firebase-client.js'))return route.abort();
+      }
+      return serve(route);
+    });
+    try{
+      await cold.goto(origin+'#/reader/24-1016?doc='+doc);
+      await cold.locator('.page-text').first().waitFor();
+      const guest=()=>cold.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}'),key);
+      if(mode==='delayed-member'||mode==='delayed-guest'){
+        await cold.waitForFunction(()=>window.mock?.session);
+        await cold.waitForTimeout(150);
+        assert.deepEqual(await guest(),{},'auth still unknown');
+        await cold.evaluate(member=>{
+          window.mock.signIn(member?'slow':null);
+          if(member)for(const name of ['notes','saved','progress'])window.mock.deliver(name,[]);
+        },mode==='delayed-member');
+      }
+      if(mode==='delayed-member'){
+        assert.ok(await cold.evaluate(doc=>window.__court.state.recents.includes(doc),doc));
+        await cold.evaluate(()=>window.mock.signIn(null));
+        await cold.goto(origin+'#/home');
+        await cold.waitForFunction(()=>window.__court.state.route==='home');
+        assert.deepEqual(await cold.evaluate(()=>window.__court.state.recents),[]);
+        assert.equal(await cold.locator('.workspace-dock').count(),0);
+      }
+      if(mode==='delayed-member'||mode==='member-offline'){
+        const stored=await guest();
+        assert.deepEqual(stored.recents||[],[]);
+        assert.deepEqual(stored.workspaces||{},{});
+      }else{
+        await cold.waitForFunction(([key,doc])=>JSON.parse(localStorage.getItem(key)||'{}').recents?.includes(doc),[key,doc]);
+      }
+    }finally{await cold.close()}
+  }
   try{
     const ready=()=>page.waitForFunction(()=>window.__court && window.mock);
     await page.goto(origin+'#/library');
@@ -161,6 +210,9 @@ const run=async()=>{
       assert.ok(await page.locator('.doc-scroll').evaluate(s=>s.scrollTop<3500),'active tab must not jump');
     }finally{await second.close()}
     assert.deepEqual(errors,[]);
+    for(const mode of ['delayed-member','delayed-guest','config-offline','sdk-offline','member-offline'])await verifyColdReader(mode);
+    assert.deepEqual(errors,[]);
+    console.log('Cold reader isolation passed with delayed member, delayed guest, failed config, failed SDK and previously signed-in offline browser.');
     console.log('Chrome docket journey passed (Firebase substitute): empty account, sign-in, Google cancellation, password reset UI, follow, one simulated alert, read, note, delete/undo, no background jump, filter, export, jump, sign-out, account switch, guest reload and two tabs.');
   }catch(e){
     await capture('docket-failure');

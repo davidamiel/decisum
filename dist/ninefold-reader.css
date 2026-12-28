@@ -15,7 +15,7 @@
   padding: 0 2px 0 7px;
   align-items: center;
 }
-.reader-shell .tabbar .tab > [role="tab"] {
+.reader-shell .tabbar .tab > [data-action=activate] {
   min-width: 0;
   max-width: 100%;
   flex: 0 1 auto;
@@ -131,7 +131,7 @@ body.reader-mode:not(:has(.workspace-dock)){padding-bottom:0}
 /* A filled active tab has a uniform border on all sides. */
 #app .reader-shell .tabbar .tab{border:1px solid var(--line);box-shadow:none}
 #app .reader-shell .tabbar .tab.selected,#app .reader-shell .tabbar .tab.selected:hover{background:var(--green);border-color:var(--green);box-shadow:none;color:var(--paper)}
-#app .reader-shell .tabbar .tab.selected>[role=tab],#app .reader-shell .tabbar .tab.selected>.close{color:var(--paper);font-weight:600}
+#app .reader-shell .tabbar .tab.selected>[data-action=activate],#app .reader-shell .tabbar .tab.selected>.close{color:var(--paper);font-weight:600}
 #app .reader-shell .tabbar .tab.selected .tab-menu-button{background:var(--green);color:var(--paper)}
 #app .reader-shell .pane.is-focused,#app .reader-shell .pane:focus-within{outline:none}
 #app .reader-shell .explorer-document.is-open{box-shadow:none;background:var(--tint)}

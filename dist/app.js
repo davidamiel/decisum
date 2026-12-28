@@ -60,6 +60,8 @@ const workspaceFields=['tabs','active','split','paneOrder','refs','ref','side','
 const readingKey=uid=>STORAGE+':reading:'+(uid?'user:'+encodeURIComponent(uid):'guest');
 const activeOwner=()=>signedIn() && account.user.uid===accountUserId;
 let livePositions={},switchingAccount=false;
+let accountResolved=false;
+const wasSignedInKey=STORAGE+':signed-in';
 let lastReadingJSON='';
 function readLocalLibrary(uid) {
   try {
@@ -78,7 +80,7 @@ function saveLocalReading() {
   if(lastReadingJSON!==json){localStorage.setItem(readingKey(uid),json);lastReadingJSON=json}
 }
 function persist(flush=false,removals){
-  if(switchingAccount)return;
+  if(switchingAccount||!accountResolved)return;
   for(const [key,remote] of Object.entries(livePositions)){
     if([...app.querySelectorAll('.doc-scroll')].some(el=>positionKey(el)===key))continue;
     if((remote.savedAt||0)>(state.positions[key]?.savedAt||0))state.positions[key]=remote;
@@ -710,11 +712,11 @@ function tabs(ids=state.tabs) {
     const doc = ds(id);
     const title = esc(documentLabel(doc));
     return `<div class="tab ${state.active === id ? 'selected' : ''} ${state.split === id ? 'in-split' : ''}" draggable="true" data-tab-id="${esc(id)}">
-      <button role="tab" aria-selected="${state.active === id}" aria-controls="reader-panes" data-action="activate" data-value="${esc(id)}" title="${title}" aria-label="${esc(tabLabel(doc))}">${readerTabLabel(doc)}</button>
+      <button aria-pressed="${state.active === id}" aria-controls="reader-panes" data-action="activate" data-value="${esc(id)}" title="${title}" aria-label="${esc(tabLabel(doc))}">${readerTabLabel(doc)}</button>
       <button class="close" data-action="close-tab" data-value="${esc(id)}" aria-label="Close ${title}">${icon('close')}</button>
     </div>`;
   }).join('');
-  return `<div class="tabbar" role="tablist" aria-label="Open documents">${items}<button hidden class="tab-overflow" data-action="all-tabs" aria-haspopup="dialog">All Tabs</button></div>`;
+  return `<div class="tabbar" role="group" aria-label="Open documents">${items}<button hidden class="tab-overflow" data-action="all-tabs" aria-haspopup="dialog">All Tabs</button></div>`;
 }
 
 // Keep the active document visible, including when opening the explorer reduces the available width.
@@ -732,13 +734,13 @@ function fitReaderTabs(bar) {
 }
 
 function focusActiveTab(){
- const tab=[...app.querySelectorAll('.tab.selected > [role=tab]')].find(el=>el.getClientRects().length);
+ const tab=[...app.querySelectorAll('.tab.selected > [data-action=activate]')].find(el=>el.getClientRects().length);
  (tab||app.querySelector('[data-action="tool"][data-value="docs"]'))?.focus({preventScroll:true});
 }
 document.addEventListener('keydown',event=>{
- const tab=event.target.closest?.('[role=tab][data-action=activate]');
+ const tab=event.target.closest?.('.tabbar .tab > [data-action=activate]');
  if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
- const bar=tab.closest('.tabbar'),tabs=[...bar.querySelectorAll('.tab:not([hidden]) > [role=tab]')];
+ const bar=tab.closest('.tabbar'),tabs=[...bar.querySelectorAll('.tab:not([hidden]) > [data-action=activate]')];
  const index=tabs.indexOf(tab),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
  event.preventDefault();tabs[next]?.click();
 });
@@ -848,7 +850,7 @@ function readerPage(){
   </form>
   <div class="workspace"><nav class="rail" aria-label="Reader tools">${rail}</nav>
    ${state.side?sidebar():''}
-   <div class="work-main">${tabs()}<div class="panes ${state.split?'split':''}" id="reader-panes" role="tabpanel">
+   <div class="work-main">${tabs()}<div class="panes ${state.split?'split':''}" id="reader-panes" role="region" aria-label="Document view">
     ${state.active?pane(primary,false):`<div class="reader-empty"><h2>Choose a document</h2>${button('Browse case documents','tool','docs','outline')}</div>`}
     ${state.split?pane(secondary,true):''}
    </div></div>
@@ -863,7 +865,7 @@ function rememberDocumentFormat(id,pdf){state.documentFormats={...state.document
 function render(){
  saveListeningProgress(true);
  const focusedAudio=document.activeElement?.closest('.audio-player')?document.activeElement:null;const audioFocus=focusedAudio?.dataset.action?'[data-action="'+CSS.escape(focusedAudio.dataset.action)+'"]':focusedAudio?.matches('input,select')?'.'+focusedAudio.classList[0]:null;
- const focusedTab=state.route==='reader'&&document.activeElement?.matches('[role="tab"][data-action="activate"]')?document.activeElement.dataset.value:null;
+ const focusedTab=state.route==='reader'&&document.activeElement?.matches('.tabbar .tab > [data-action=activate]')?document.activeElement.dataset.value:null;
  document.body.dataset.signedIn=String(signedIn());
  if(state.active===state.split)state.split=null;
  if(state.split&&(!state.paneOrder||!state.paneOrder.includes(state.active)||!state.paneOrder.includes(state.split)))state.paneOrder=[state.active,state.split];
@@ -1292,7 +1294,9 @@ function listen(id,sessionId=null,start=null,{expand=true,play=false,saveTarget=
  const url=session?.audioUrl||argumentURL(c);
  if(!url){toast('No argument recording is available.');return}
  if(expand)playbackExpanded=true;
- if(audioCase===id&&audioSession===(session?.id||null)&&track?.url===url&&!argumentError){
+ // Passive links need a fresh play history. A prior play on a reused
+ // element would let its seeked event checkpoint the link's preview time.
+ if(saveTarget&&audioCase===id&&audioSession===(session?.id||null)&&track?.url===url&&!argumentError){
    if(start!==null)track.seek(start,{user:saveTarget});
    if(play&&!track.wantsPlayback)void track.play();
    refreshPlayback();return;
@@ -2367,7 +2371,7 @@ function playbackControls(){
  if(!track){
   const choices=audioSourceChoices();
   return `<div class="audio-player">${button(icon('audio')+'<span>'+(choices?'Listen':'No audio')+'</span>','playback-expand','','audio-expand',
-   `aria-label="${choices?'Choose audio':'No audio available'}" aria-expanded="${playbackExpanded}" ${choices?'':'disabled'}`)}
+   `aria-label="${choices?'Listen to this document':'No audio available'}" aria-expanded="${playbackExpanded}" ${choices?'':'disabled'}`)}
    ${playbackExpanded&&choices?`<section class="audio-options audio-source-menu" aria-label="Choose audio">${choices}</section>`:''}</div>`;
  }
  const media=track.media,duration=currentDuration(),position=currentPosition(),error=documentPlayback?.error||argumentError;
@@ -2816,7 +2820,7 @@ function joiningNote(o,name){
  return part?` <small>(${esc(part.trim())})</small>`:'';
 }
 function votePortraits(c){const vote=verifiedVotes[c.id];if(!vote)return '';return `<div class="vote-portraits" aria-label="Court votes">${vote.groups.map(g=>{const minority=/dissent|against/i.test(g.label);return `<div class="vote-coalition ${minority?'minority':'majority'}"><span>${minority?(/in part/i.test(g.label)?'Partial Dissent':'Dissent'):/not participat|recus/i.test(g.label)?'Not Participating':vote.groups.length===1?'Unanimous':'Majority'}</span><div>${g.names.map(n=>button(portrait(n,'vote-face'),'entity','justices|'+n,'vote-person',`aria-label="${esc(n+' · '+g.label)}"`)).join('')}</div></div>`}).join('')}</div>`}
-function focusReaderPane(id){if(!state.split||![state.active,state.split].includes(id)||id===state.active)return;state.paneOrder=[...document.querySelectorAll('.pane')].map(p=>p.dataset.pane);[state.active,state.split]=[state.split,state.active];document.querySelectorAll('[data-tab-id]').forEach(t=>{t.classList.toggle('selected',t.dataset.tabId===id);t.classList.toggle('in-split',t.dataset.tabId===state.split);t.querySelector('[role=tab]')?.setAttribute('aria-selected',String(t.dataset.tabId===id))});document.querySelectorAll('.pane').forEach(p=>{p.classList.toggle('is-focused',p.dataset.pane===id);p.setAttribute('aria-label',(p.dataset.pane===id?'Active document: ':'Document: ')+tabLabel(ds(p.dataset.pane)))});refreshSidebar();refreshPlayback();saveWorkspace();persist();syncLocation()}
+function focusReaderPane(id){if(!state.split||![state.active,state.split].includes(id)||id===state.active)return;state.paneOrder=[...document.querySelectorAll('.pane')].map(p=>p.dataset.pane);[state.active,state.split]=[state.split,state.active];document.querySelectorAll('[data-tab-id]').forEach(t=>{t.classList.toggle('selected',t.dataset.tabId===id);t.classList.toggle('in-split',t.dataset.tabId===state.split);t.querySelector('[data-action=activate]')?.setAttribute('aria-pressed',String(t.dataset.tabId===id))});document.querySelectorAll('.pane').forEach(p=>{p.classList.toggle('is-focused',p.dataset.pane===id);p.setAttribute('aria-label',(p.dataset.pane===id?'Active document: ':'Document: ')+tabLabel(ds(p.dataset.pane)))});refreshSidebar();refreshPlayback();saveWorkspace();persist();syncLocation()}
 for(const name of ['pointerdown','focusin'])document.addEventListener(name,event=>{const pane=event.target.closest('.pane');if(pane)focusReaderPane(pane.dataset.pane)});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-action]'),a=b?.dataset.action,v=b?.dataset.value;
@@ -3040,16 +3044,36 @@ function changeAccount(next){
     if(appReady)render();
   }finally{switchingAccount=false}
 }
+// Public reading starts immediately. Do not retain its URL or playback in
+// guest history before Firebase has identified this browser session.
+function resolveSession(uid,unavailable=false){
+  if(unavailable && accountResolved)return;
+  try{
+    // If this device last had a signed-in session, an unavailable SDK does
+    // not establish that it is safe to retain this reader as a guest.
+    if(unavailable && localStorage.getItem(wasSignedInKey)==='yes')return;
+    if(!unavailable)localStorage.setItem(wasSignedInKey,uid?'yes':'no');
+  }catch{}
+  const first=!accountResolved;
+  changeAccount(uid);
+  accountResolved=true;
+  if(first && appReady){
+    persist();
+    mergeListeningProgress();
+  }
+}
 async function initializeAccount(){
  try{let contentChanged=false;const {createAccount}=await import('./account.js');account=await createAccount(event=>{
   applyingAccount=true;
   try{
-   if(event.type==='session')changeAccount(event.user?.uid||null);
+   if(event.type==='session')resolveSession(event.user?.uid||null);
    else if(event.type==='library'){updateAccountLibrary(event);updateNoteSaveLabels()}
    else if(event.type==='error'){syncProblem=event.message;updateNoteSaveLabels();toast(syncProblem);refreshDocket()}
    else if(event.type==='content-cleanup-warning')toast(event.message);
   }finally{applyingAccount=false}
- });if(account?.loadPublishedContent){try{for(const record of await account.loadPublishedContent()){try{applyEditedCase(record.value,false);contentChanged=true;}catch(error){console.warn('Case edit was not applied',record.id,error.message);}}}catch(e){console.warn('Published edits unavailable',e)}}if(appReady&&contentChanged)render();}catch(error){console.error('Account initialization failed',error);toast('Sign-in is unavailable. Public reading is still available.');}
+ });
+ if(!account?.configured)resolveSession(null,true);
+ if(account?.loadPublishedContent){try{for(const record of await account.loadPublishedContent()){try{applyEditedCase(record.value,false);contentChanged=true;}catch(error){console.warn('Case edit was not applied',record.id,error.message);}}}catch(e){console.warn('Published edits unavailable',e)}}if(appReady&&contentChanged)render();}catch(error){resolveSession(null,true);console.error('Account initialization failed',error);toast('Sign-in is unavailable. Public reading is still available.');}
 }
 
 function showSignIn(intent=null){
@@ -3227,7 +3251,7 @@ function mergeListeningProgress(){
  try{local=JSON.parse(localStorage.getItem(listeningStorage())||'{}')}catch{}
  state.audioProgress=newerProgress(local,state.audioProgress);
  try{
-  if(JSON.stringify(local)!==JSON.stringify(state.audioProgress))localStorage.setItem(listeningStorage(),JSON.stringify(state.audioProgress));
+  if(accountResolved&&JSON.stringify(local)!==JSON.stringify(state.audioProgress))localStorage.setItem(listeningStorage(),JSON.stringify(state.audioProgress));
  }catch{if(!track?.storageWarning){if(track)track.storageWarning=true;toast('This browser could not save your listening position.')}}
 }
 function saveListeningProgress(force=false){

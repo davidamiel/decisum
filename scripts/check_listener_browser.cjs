@@ -182,7 +182,19 @@ async function checkListener(page,url=base,{capture=async()=>{},testMedia=true}=
  if(testMedia){
   await open(casePath+'&listen=argument&session=official-25-840&t=92.12');
   await bar.waitFor();await ready();await near(92.12);assert(await paused());
+  // Preview a second link to this session after the original element played.
+  // Its passive seek and close must both leave the intentional rewind intact.
+  const checkpoint=()=>page.evaluate(()=>window.__court.state.audioProgress['audio:argument:25-840:official-25-840']?.seconds);
+  await click('playback-toggle');
+  await page.waitForFunction(()=>window.checkedMedia.at(-1).currentTime>92.3);
+  await click('playback-toggle');await seek(40);
+  assert.equal(await checkpoint(),40);
+  await open(casePath+'&listen=argument&session=official-25-840&t=143');
+  await near(143);await ready();assert(await paused());
+  await page.waitForFunction(()=>!window.checkedMedia.at(-1).seeking);
+  assert.equal(await checkpoint(),40);
   await click('recording-stop');
+  assert.equal(await checkpoint(),40);
   await open('reader/26A560?doc=26A560-e0601b5a934c&listen=document&voice=male&t=78.25');
   await bar.waitFor();await ready();await near(78.25);assert(await paused());
   await click('recording-stop');
